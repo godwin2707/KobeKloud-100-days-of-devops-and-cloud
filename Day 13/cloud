@@ -1,0 +1,32 @@
+Day 13 – Create an AMI from an EC2 Instance (AWS)
+
+Objective
+
+The Nautilus DevOps team is migrating part of its infrastructure to AWS in incremental steps. For this task, create an Amazon Machine Image (AMI) from the existing EC2 instance xfusion-ec2. The AMI must be named xfusion-ec2-ami and must reach the available state.
+
+Configuration / Environment
+Resource        Name / ID                                   Details
+EC2 instance    xfusion-ec2 (i-069ac1768e8931074)           Source instance for the image
+AMI             xfusion-ec2-ami (ami-088a5d5bdc1dc0333)     Owned by 148255177852, Private visibility
+
+Steps Performed
+1. Opened the EC2 console and went to Instances. Selected xfusion-ec2 (i-069ac1768e8931074).
+2. Chose Actions, then Image and templates, then Create image.
+3. On the Create image page, confirmed the instance ID and entered the image name xfusion-ec2-ami. The name cannot be changed after creation.
+4. Created the image. The AMI was created with ID ami-088a5d5bdc1dc0333.
+5. Checked the AMI list under Owned by me and filtered by AMI ID. The list shows xfusion-ec2-ami as a private image owned by account 148255177852.
+
+Important Concepts Learned
+- AMI: A template that holds the root volume contents, OS, installed software, and block device mapping. Instances launched from it start with the same configuration.
+- Snapshots: Creating an AMI takes snapshots of the instance's attached EBS volumes. Snapshots are stored in the AMI's Region and incur storage costs until the AMI is deregistered and its snapshots are deleted.
+- Reboot behavior: By default, AWS reboots the instance during AMI creation so the file systems are consistent. The No reboot option skips this but may leave file systems in an inconsistent state.
+- Create image vs launch template: An AMI captures the disk contents, including changes made since launch. A launch template stores only launch settings such as instance type, key pair, security groups, and subnet, and it points to an AMI rather than containing one.
+- The two are often used together: build an AMI from a configured server, then reference it in a launch template so an Auto Scaling group can launch identical copies.
+
+Troubleshooting
+- No errors came up. The image name was entered before creation, since it cannot be changed afterward.
+
+Key Takeaway
+Creating an AMI from an instance captures its current disk state as a reusable template. Name it at creation time, and remember that its snapshots are billed until the AMI and snapshots are removed.
+
+Security Note: The AMI is Private, so only account 148255177852 can launch it. Make sure any sharing is intentional before changing its visibility.

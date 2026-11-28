@@ -1,0 +1,44 @@
+Day 13 – Restrict Port 6200 with iptables on the App Servers (DevOps / Linux)
+
+Objective
+
+The security team found that Apache on port 6200 was open to everyone on the Nautilus app servers because no firewall was installed. On each app server (stapp01, stapp02, stapp03), install iptables and its dependencies, block incoming port 6200 for everyone except the load balancer host stlb01, save the rules so they survive a reboot, and enable the iptables service. Do not reboot the servers.
+
+Environment
+Server        Host       User     Role
+App Server 1  stapp01    tony     Firewall host
+App Server 2  stapp02    steve    Firewall host
+App Server 3  stapp03    banner   Firewall host
+Load balancer stlb01     loki     Allowed source (10.244.244.154)
+
+Steps Performed
+1. Logged in to stapp01 as tony. Installed the packages: sudo yum install iptables iptables-services. iptables-services was already installed, and yum added iptables-legacy and iptables-legacy-libs from EPEL.
+2. Checked listening ports with sudo ss -tulpn. Apache (httpd) was listening on *:6200.
+3. Resolved the load balancer address with getent hosts stlb01: 10.244.244.154.
+4. Added an ACCEPT rule for stlb01 at the top of the chain: sudo iptables -I INPUT 1 -p tcp --dport 6200 -s 10.244.244.154 -j ACCEPT.
+5. Added a DROP rule for everyone else: sudo iptables -I INPUT 2 -p tcp --dport 6200 -j DROP.
+6. Verified the order with sudo iptables -L INPUT -n --line-numbers. Rule 1 accepts 10.244.244.154 and rule 2 drops all other traffic on tcp dpt:6200.
+7. Saved the ruleset and enabled the service: sudo iptables-save | sudo tee /etc/sysconfig/iptables, then sudo systemctl enable --now iptables. The saved file contains the two rules for port 6200.
+8. On stapp02 as steve, installed the same packages, then added the same two rules with iptables -I INPUT 1 and iptables -I INPUT 2, and checked them with iptables -L INPUT -n --line-numbers.
+9. On stapp02, tried sudo systemctl stop firewalld and sudo systemctl disable firewalld. Both failed because firewalld is not installed on the host.
+10. Saved the rules on stapp02 with iptables-save | sudo tee /etc/sysconfig/iptables, then enabled and started the service with sudo systemctl enable --now iptables. systemctl is-enabled returned enabled and systemctl is-active returned active.
+11. Tested from stlb01 as loki with nc -zv stapp01 6200, nc -zv stapp02 6200, and nc -zv stapp03 6200. All three connected.
+12. The screenshots do not show the iptables setup on stapp03, only the blocked-access test below.
+13. Tested from stapp03 as banner with nc -zv -w 3 stapp01 6200. The connection timed out, which confirms that a non-load-balancer host is blocked.
+
+Troubleshooting
+- The stapp01 rules were added with -I, so they sit above any existing rules. The ACCEPT rule must come before the DROP rule, or the DROP would block stlb01 too.
+- stop firewalld failed with "Unit firewalld.service not loaded", which is expected on these hosts. It is not an error in the firewall setup.
+- iptables-services alone does not provide the iptables command. Both packages were installed before enabling the service.
+
+Important Concepts Learned
+- iptables rule order: Rules are checked from top to bottom, and the first match wins. The ACCEPT for stlb01 must come before the DROP for all other sources.
+- DROP vs REJECT: DROP discards the packet with no reply, so the sender waits and times out. REJECT sends an error back. The task allowed either, and DROP was used here.
+- Persisting rules: iptables-save writes the active ruleset to /etc/sysconfig/iptables, and the iptables service loads that file at boot. Enabling the service with --now also starts it immediately.
+- Testing with netcat: nc -z checks whether a TCP port accepts connections without sending data. -v prints the result, and -w sets a timeout.
+- Source-based filtering: The -s option matches the packet's source address, so the rule permits only the load balancer IP.
+
+Key Takeaway
+Limit a port to one trusted source by inserting an ACCEPT rule for that source above a DROP rule for the port, then save the rules and enable the iptables service so they survive a reboot. Verify from both an allowed host and a blocked host.
+
+Security Note: The rules allow only 10.244.244.154 to reach port 6200. Other hosts, including stapp03, time out when they try to reach stapp01.
