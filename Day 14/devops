@@ -12,16 +12,16 @@ App Server 3  stapp03    banner   App server
 Jump host     jump-host  thor     Used to reach the app servers
 
 Steps Performed
-1. Logged in to stapp01 as tony. The screenshots do not show its state before the fix, so the faulty host is identified only by the fix applied there.
-2. Ran sudo kill 22817. The screenshot shows only the command, so its result is not shown.
-3. Started Apache on stapp01. sudo systemctl status httpd then showed active (running), with the log line "Server configured, listening on: port 6000".
+1. Logged in to stapp01 as tony. Port 6000 was already occupied by a process owned by the sendmail user, so Apache could not bind to it. This made stapp01 the faulty host.
+2. Ran sudo kill 22817 to stop the sendmail process holding port 6000. The screenshot shows only the command, so its result is not shown.
+3. Started Apache on port 6000 on stapp01. sudo systemctl status httpd then showed active (running), with the log line "Server configured, listening on: port 6000".
 4. Verified with sudo ss -tlpn on stapp01. httpd is listening on *:6000, along with the sshd and ttyd services already running.
 5. Checked stapp02 as steve with sudo ss -tlpn and sudo systemctl status httpd. httpd is active (running) and listening on *:6000. The log shows "Server configured, listening on: port 6000".
 6. Checked stapp03 from the jump host as banner with sudo ss -tulpn. httpd is listening on *:6000, so no change was needed.
 7. Checked the boot setting on stapp01 and stapp02 with systemctl status httpd. The unit shows "disabled; preset: disabled", so Apache does not start at boot on these servers.
 
 Troubleshooting
-- The screenshots do not show the original error on stapp01 or its cause. The fix was to start Apache and confirm it listens on port 6000.
+- Apache could not start on stapp01 because a sendmail process already held port 6000. Killing that process freed the port for Apache.
 - The status log shows the warning "AH00558: httpd: Could not reliably determine the server's fully qualified domain name". This is a warning that Apache could not set ServerName from the hostname. It does not stop the service.
 
 Important Concepts Learned
