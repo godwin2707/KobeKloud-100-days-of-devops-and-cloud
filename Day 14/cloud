@@ -1,0 +1,33 @@
+Day 14 – Terminate an Unused EC2 Instance (AWS)
+
+Objective
+
+During the migration, some AWS resources were created and later became obsolete. The instance devops-ec2 in the us-east-1 region is no longer in use and must be deleted. Before submitting, confirm that the instance is in the terminated state.
+
+Configuration / Environment
+Resource        Name / ID                                   Details
+EC2 instance    devops-ec2 (i-01ef588449bb61517)            t2.micro, Region us-east-1
+Termination protection   Disabled                           Checked in the terminate dialog
+
+Steps Performed
+1. Opened the EC2 console in us-east-1 and went to Instances. The account has 1 instance, devops-ec2.
+2. Selected devops-ec2, then chose Instance state, then Terminate instance.
+3. The terminate dialog listed i-01ef588449bb61517 (devops-ec2) with Termination protection shown as Disabled, so the instance could be terminated.
+4. Left Skip OS shutdown unchecked, so the normal graceful shutdown ran.
+5. Clicked Terminate (delete).
+6. Refreshed the list. devops-ec2 shows Instance state Terminated, with instance type t2.micro.
+
+Important Concepts Learned
+- Termination vs stop: Stopping an instance keeps it and its settings, and it can be started again. Terminating an instance deletes it permanently and cannot be undone.
+- Termination protection: When enabled, it blocks termination until it is turned off. Here it was already disabled, so no change was needed.
+- Root volume behavior: For EBS-backed instances, AWS deletes the root EBS volume on termination by default. Data on any instance store (local) drives is lost.
+- Skip OS shutdown: This option skips the graceful OS shutdown. It is meant for emergencies or failover, and the default graceful shutdown was kept.
+- Terminated instances: They remain listed for a short time in the console with the Terminated state, and they are no longer billed for compute.
+
+Troubleshooting
+- No errors came up. The termination protection setting was already Disabled, so the instance could be terminated directly.
+
+Key Takeaway
+Terminate an instance only after confirming that termination protection is off and that no data is needed on its root or instance store volumes. Check that the instance shows Terminated before closing the task.
+
+Security Note: Termination removes the instance and, by default, its root EBS volume. Back up anything needed from it first.

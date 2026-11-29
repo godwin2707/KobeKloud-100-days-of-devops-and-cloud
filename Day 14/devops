@@ -1,0 +1,37 @@
+Day 14 – Restore Apache on Port 6000 (DevOps / Linux)
+
+Objective
+
+The production support team's monitoring reported that Apache was unavailable on one of the app servers in the Stratos DC. Identify the faulty app host, fix the issue, and make sure Apache is up and running on port 6000 on all app servers. The servers may not host any code yet, so only the service needs to be running, not serving pages.
+
+Environment
+Server        Host       User     Role
+App Server 1  stapp01    tony     App server
+App Server 2  stapp02    steve    App server
+App Server 3  stapp03    banner   App server
+Jump host     jump-host  thor     Used to reach the app servers
+
+Steps Performed
+1. Logged in to stapp01 as tony. The screenshots do not show its state before the fix, so the faulty host is identified only by the fix applied there.
+2. Ran sudo kill 22817. The screenshot shows only the command, so its result is not shown.
+3. Started Apache on stapp01. sudo systemctl status httpd then showed active (running), with the log line "Server configured, listening on: port 6000".
+4. Verified with sudo ss -tlpn on stapp01. httpd is listening on *:6000, along with the sshd and ttyd services already running.
+5. Checked stapp02 as steve with sudo ss -tlpn and sudo systemctl status httpd. httpd is active (running) and listening on *:6000. The log shows "Server configured, listening on: port 6000".
+6. Checked stapp03 from the jump host as banner with sudo ss -tulpn. httpd is listening on *:6000, so no change was needed.
+7. Checked the boot setting on stapp01 and stapp02 with systemctl status httpd. The unit shows "disabled; preset: disabled", so Apache does not start at boot on these servers.
+
+Troubleshooting
+- The screenshots do not show the original error on stapp01 or its cause. The fix was to start Apache and confirm it listens on port 6000.
+- The status log shows the warning "AH00558: httpd: Could not reliably determine the server's fully qualified domain name". This is a warning that Apache could not set ServerName from the hostname. It does not stop the service.
+
+Important Concepts Learned
+- Service status: systemctl status shows whether a service is active (running), its main process ID, and its recent log lines. Use it first to find out why a service is down.
+- Listening ports: ss -tlpn lists TCP sockets in the LISTEN state with the owning process. It confirms that a service is bound to the expected port.
+- Enable vs start: systemctl start runs a service now. systemctl enable makes it start at boot. The task only required Apache to be running, so enabling was not part of the change.
+- Apache and ServerName: Apache sets ServerName from the host's fully qualified domain name. If it cannot determine that name, it falls back to the IP address and logs AH00558. Setting ServerName in the configuration removes the warning.
+- Port configuration: The Listen directive in the Apache configuration sets the port. On these servers the port is 6000.
+
+Key Takeaway
+Check each app server for a listening Apache process on port 6000 with ss and systemctl status. Start the service on the host where it is down, and confirm the listening port on all servers before finishing.
+
+Security Note: The task asked only for the service to be up on port 6000. No firewall rules or ports other than 6000 were changed.
