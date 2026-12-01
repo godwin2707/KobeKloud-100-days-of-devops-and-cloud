@@ -1,0 +1,32 @@
+Day 15 – Create an EBS Snapshot (AWS)
+
+Objective
+
+Back up the EBS volume datacenter-vol by creating a snapshot named with the datacenter-vol-ss name tag, then confirm that the snapshot completes.
+
+Configuration / Environment
+Resource        Name / ID                                   Details
+EBS volume      datacenter-vol (vol-0458cf946fd6f6728)      gp2, 5 GiB, 100 IOPS, use1-az6 (us-east-1a), Not encrypted
+Snapshot        snap-08cc43e4ec707e241                      Owner 408499177606, Not encrypted, Completed
+
+Steps Performed
+1. Opened the EC2 console, went to Volumes, and confirmed the list showed 1 volume: datacenter-vol (vol-0458cf946fd6f6728), gp2, 5 GiB, 100 IOPS.
+2. Selected datacenter-vol, then opened the Actions menu and chose Create snapshot under Fault tolerance.
+3. On the Create snapshot page, confirmed the source volume (vol-0458cf946fd6f6728, Availability Zone use1-az6 / us-east-1a) and entered the description datacenter Snapshot.
+4. Added the tag Key name with Value datacenter-vol-ss.
+5. Created the snapshot. The console opened snap-08cc43e4ec707e241 showing Progress 100% and Snapshot status Completed, with source volume vol-0458cf946fd6f6728 and volume size 5 GiB.
+
+Important Concepts Learned
+- EBS snapshot: A point-in-time backup of an EBS volume, stored in Amazon S3 and managed by AWS. Snapshots are incremental, so only changed blocks after the first snapshot are stored.
+- Snapshot scope: Snapshots are tied to a Region. They can be copied to other Regions or used to create new volumes in any AZ within the Region.
+- Tags: A tag is a key/value label. The name tag is what the console shows in the Name column, which is why the value datacenter-vol-ss helps identify the snapshot.
+- Consistency: A snapshot captures the volume's data at the moment it starts. For a file system, stopping writes or unmounting first gives a cleaner copy, but a running volume can still be snapshotted.
+- Progress and state: A snapshot moves from Pending to Completed. The Fast snapshot restore field on the details page is a separate, optional feature and does not affect completion.
+
+Troubleshooting
+- The description field initially showed a stray backtick after the text (datacenter Snapshot`). The saved description reads datacenter Snapshot, so the stray character did not carry through.
+
+Key Takeaway
+Snapshot an EBS volume from the Volumes page and tag it at creation time so it is easy to find. Confirm the snapshot shows Completed before relying on it as a backup.
+
+Security Note: The snapshot is Not encrypted, the same as its source volume. Enable encryption when creating volumes that hold sensitive data, since snapshots inherit the volume's encryption setting.

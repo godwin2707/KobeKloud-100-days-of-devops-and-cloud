@@ -1,0 +1,40 @@
+Day 15 – Install and Configure Nginx with SSL on App Server 2 (DevOps / Linux)
+
+Objective
+
+The system admins team is preparing App Server 2 (stapp02) in Stratos Datacenter for a new application. Install and configure Nginx, move the self-signed SSL certificate and key from /tmp into an appropriate location and use them in Nginx, create an index.html file containing Welcome! under the Nginx document root, and test access through the hostname from the jump host with curl -Ik.
+
+Environment
+Server        Host       User     Role
+App Server 2  stapp02    steve    Nginx host
+Jump host     jump-host  thor     Used to test with curl
+
+Steps Performed
+1. Logged in to the jump host as thor and ran sudo yum install nginx. The package nginx-2:1.20.1-30.el9 was already installed, and yum upgraded nginx, nginx-core, and nginx-filesystem to 1.20.1-32.el9 from the appstream repository. Confirmed the transaction with y.
+2. Logged in to stapp02 as steve and created the SSL directory: sudo mkdir -p /etc/nginx/ssl.
+3. Moved the certificate: sudo mv /tmp/nautilus.crt /etc/nginx/ssl/.
+4. Moved the key: sudo mv /tmp/nautilus.key /etc/nginx/ssl/.
+5. Restricted the key to its owner and made the certificate readable: sudo chmod 600 nautilus.key and sudo chmod 644 nautilus.crt in /etc/nginx/ssl.
+6. Created the welcome page. sudo echo "Welcome!" > index.html failed with Permission denied, because the shell performs the redirect as steve. sudo echo "Welcome!" | sudo tee index.html wrote the file, and cat index.html printed Welcome!.
+7. Enabled Nginx at boot and started it: sudo systemctl enable nginx created the multi-user.target symlink, and sudo systemctl start nginx ran without error.
+8. Opened the SSL configuration in conf.d with sudo nano ssl.conf, then restarted with sudo systemctl restart nginx. sudo systemctl status nginx showed active (running), with ExecStartPre and ExecStart completing with status 0/SUCCESS and the master process running.
+9. Tested on stapp02 with curl https://127.0.0.1/. It failed with a self-signed certificate error (curl error 60). curl -k https://127.0.0.1/ returned Welcome!.
+10. From the jump host, tested with curl -k https://stapp02/ and then curl -Ik https://stapp02/. The response was HTTP/1.1 200 OK from nginx/1.20.1, with Content-Length 9, which matches the 9 bytes of Welcome!.
+
+Troubleshooting
+- sudo echo "text" > file fails for a root-owned path because the shell opens the file as the current user before sudo runs. Piping through sudo tee writes the file with root privileges.
+- curl without -k rejected the self-signed certificate with error 60. The -k option skips verification and is suitable for this test, but a real certificate from a trusted CA is needed for production clients.
+- The status output shows the service is enabled but its preset is disabled, so systemd will start it at boot only because of the enable command.
+
+Important Concepts Learned
+- Nginx as a web server: Nginx serves static files from its document root and terminates TLS when an SSL server block is configured with a certificate and key.
+- SSL certificate and key: The certificate is public and can be readable by others (644). The private key must be readable only by its owner (600), since anyone holding it can impersonate the server.
+- Self-signed certificates: A self-signed certificate is not issued by a trusted CA, so clients reject it unless they are told to skip verification with -k.
+- Configuration test before restart: nginx -t validates the configuration before a restart. The ExecStartPre line in the status output shows that systemd ran this check.
+- Enable vs start: systemctl enable configures the service to start at boot, and systemctl start starts it now. Both were needed here.
+- Ownership and privilege: sudo tee is the usual way to write a root-owned file from a shell pipeline.
+
+Key Takeaway
+Prepare Nginx by installing it, placing the certificate and key in a protected directory with correct permissions, configuring the SSL server block, and testing with curl from the jump host. Use sudo tee when writing into root-owned directories.
+
+Security Note: The private key was set to mode 600 so only its owner can read it. The certificate is self-signed, so it should be replaced with a CA-issued certificate before production use.
