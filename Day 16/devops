@@ -1,0 +1,53 @@
+Day 16 – Configure Nginx as a Load Balancer on stlb01 (DevOps / Linux)
+
+Objective
+
+The Nautilus DevOps team wants stlb01 to act as a load balancer in front of the app servers. Configure Nginx on stlb01 with an upstream group named app_servers containing stapp01, stapp02, and stapp03 on port 8086, and a location / block that proxies requests to that group with the standard forwarding headers. Test the configuration, restart Nginx, and confirm that the load balancer answers on port 80.
+
+Environment
+Server          Host       User     Role
+Load balancer   stlb01     loki     Nginx reverse proxy on port 80
+App Server 1    stapp01    tony     Apache on port 8086
+App Server 2    stapp02    steve    Apache on port 8086
+App Server 3    stapp03    banner   Apache on port 8086
+
+Steps Performed
+1. Logged in to stlb01 as loki and opened /etc/nginx/nginx.conf with sudo nano. Added an upstream block inside the http context, after the include lines:
+
+   upstream app_servers {
+       server stapp01:8086;
+       server stapp02:8086;
+       server stapp03:8086;
+   }
+
+2. Added a location block that forwards all requests to the upstream group:
+
+   location / {
+       proxy_pass http://app_servers;
+       proxy_set_header Host $host;
+       proxy_set_header X-Real-IP $remote_addr;
+       proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+       proxy_set_header X-Forwarded-Proto $scheme;
+   }
+
+3. Checked the syntax with sudo nginx -t. The output reads "the configuration file /etc/nginx/nginx.conf syntax is ok" and "test is successful".
+4. Started Nginx with sudo systemctl start nginx. sudo systemctl status nginx showed active (running), with the ExecStartPre test and ExecStart both exiting with status 0/SUCCESS. The unit shows disabled, so Nginx will not start at boot until it is enabled.
+5. Confirmed that Apache is listening on port 8086 on each app server with sudo ss -tlpn. stapp01 (tony), stapp02 (steve), and stapp03 (banner) each show httpd listening on *:8086.
+6. Tested from stlb01 with curl http://stlb01:80. The response was "Welcome to xFusionCorp Industries!".
+
+Troubleshooting
+- An Nginx example from a search result showed upstream servers on port 6200. The config for this task uses port 8086, matching the port Apache listens on, so the port in the upstream block was changed to 8086 before testing.
+- A search answer confirmed that the response also returns through Nginx before reaching the client. A load balancer sits in the middle of both the request and the response, so the test with curl on stlb01 covers the full path.
+
+Important Concepts Learned
+- Reverse proxy and load balancer: Nginx receives client requests and forwards them to backend servers, then returns their responses to the client. Clients never connect to the backends directly.
+- Upstream block: Groups backend servers under one name, here app_servers. The default balancing method is round-robin, which sends each request to the next server in turn.
+- proxy_pass: Forwards the matched request to the upstream group instead of serving local files.
+- Forwarding headers: Host passes the original hostname. X-Real-IP passes the client's IP. X-Forwarded-For carries the chain of proxy IPs. X-Forwarded-Proto passes whether the client used HTTP or HTTPS. Without these, backends see the load balancer's address as the client.
+- Syntax test before reload: nginx -t checks the configuration before Nginx applies it, so a typo does not take the service down.
+- Reload vs restart: reload applies configuration changes with no downtime by starting new workers. restart stops and starts the whole service and drops active connections.
+
+Key Takeaway
+A load balancer needs an upstream block for the backends and a location block that forwards traffic to it with the client details in headers. Test the configuration with nginx -t, then confirm the end-to-end response from the load balancer.
+
+Security Note: The forwarding headers pass the client IP to the app servers. Apps that trust X-Forwarded-For should be set up to check that the header came from stlb01.

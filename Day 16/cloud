@@ -1,0 +1,28 @@
+Day 16 – Create an IAM User (AWS)
+
+Objective
+
+Identity and Access Management (IAM) controls who can access an AWS account and what they can do. For this task, the Nautilus DevOps team asks for an IAM user named iamuser_siva.
+
+Configuration / Environment
+Resource        Name / ID                 Details
+IAM user        iamuser_siva              Path /, Groups 0, MFA not set, no console sign-in yet
+
+Steps Performed
+1. Read the task requirement: create an IAM user named iamuser_siva.
+2. Opened the IAM console and went to Users. The Users page lists 2 IAM users. iamuser_siva is listed with Path /, Groups 0, Password age -, MFA -, and Console last sign-in -.
+
+Important Concepts Learned
+- IAM user: An identity with long-term credentials, either a console password or access keys, used to sign in to and interact with an AWS account.
+- Path: An optional prefix for an IAM user or role name that groups identities for policy purposes. The default path is /.
+- Groups: Users inherit the permissions of the groups they belong to. Attaching permissions to groups is easier to manage than attaching them to each user.
+- Least privilege: Give a user only the permissions the job needs. A new user with no group or policy can sign in but can do nothing until permissions are granted.
+- MFA: Multi-factor authentication adds a second check at sign-in. The Users list shows MFA as a column so that gaps are easy to spot.
+
+Troubleshooting
+- No errors came up. The Users list shows the user, and it has no groups or console sign-in yet, which matches the task requirement.
+
+Key Takeaway
+An IAM user is the identity a person or application uses to sign in to AWS. Create it with a clear name, then control its access through groups and least-privilege policies rather than attaching permissions one by one.
+
+Security Note: The user has no MFA or console sign-in data shown in the screenshots. Enable MFA and grant only the permissions needed before the user is used.
