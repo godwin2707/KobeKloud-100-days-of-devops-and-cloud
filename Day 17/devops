@@ -1,0 +1,35 @@
+Day 17 – Create a PostgreSQL User and Database on stdb01 (DevOps / Linux)
+
+Objective
+
+The Nautilus application team is deploying a new application that uses PostgreSQL. PostgreSQL is already installed on the database server stdb01. Set up the database prerequisites:
+
+a. Create a database user named kodekloud_joy and set its password as given in the task.
+b. Create a database named kodekloud_db2 and grant all privileges on it to kodekloud_joy.
+
+Environment
+Server        Host       User     Role
+DB server     stdb01     peter    PostgreSQL server
+
+Steps Performed
+1. Logged in to stdb01 as peter.
+2. Opened the PostgreSQL shell as the postgres system user with sudo -u postgres psql.
+3. Created the user: CREATE USER kodekloud_joy WITH PASSWORD '...'. The password is set as given in the task and is not recorded in these notes. PostgreSQL returned CREATE ROLE.
+4. Created the database: CREATE DATABASE kodekloud_db2;. PostgreSQL returned CREATE DATABASE.
+5. Granted privileges: GRANT ALL PRIVILEGES ON DATABASE kodekloud_db2 TO kodekloud_joy;. PostgreSQL returned GRANT.
+
+Troubleshooting
+- No errors came up. The CREATE USER command returns CREATE ROLE because in PostgreSQL, CREATE USER is a shortcut for CREATE ROLE with LOGIN.
+- The screenshots do not show a login test as kodekloud_joy, so the access check is not recorded here.
+
+Important Concepts Learned
+- Peer authentication: On a Linux host, sudo -u postgres psql opens psql as the postgres OS user, which PostgreSQL trusts through peer authentication. No password is needed for that shell.
+- CREATE USER vs CREATE ROLE: In PostgreSQL, CREATE USER is the same as CREATE ROLE, with LOGIN privilege added by default.
+- Database owner: A new database is owned by the role that created it, which is postgres here, so the grant gives kodekloud_joy access to the database.
+- GRANT ALL on a database: This gives CONNECT, CREATE, and TEMPORARY on the database itself. Table-level privileges are separate and need their own grants.
+- Psql meta-commands: \l lists databases, \du lists roles, and \q quits the shell. These help verify each step.
+
+Key Takeaway
+Create the role first, then the database, then grant privileges on the database to the role. Verify with \du and \l before handing the database to the application team.
+
+Security Note: The user's password was set as the task specified and is not stored in this note. Store database passwords in a secrets manager or an environment file with restricted permissions, not in code or notes.

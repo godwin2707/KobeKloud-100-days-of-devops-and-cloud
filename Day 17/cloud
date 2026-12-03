@@ -1,0 +1,29 @@
+Day 17 – Create an IAM User Group (AWS)
+
+Objective
+
+The Nautilus DevOps team is continuing its AWS migration. Create an IAM user group named iamgroup_jim. The task does not ask for users or permissions to be attached.
+
+Configuration / Environment
+Resource        Name / ID        Details
+IAM user group  iamgroup_jim     Users 0, Permissions Not defined
+
+Steps Performed
+1. Opened the IAM console and went to User groups, then chose Create group.
+2. Entered the user group name iamgroup_jim. The name field accepts alphanumeric characters and +=,.@-_ only, with a maximum of 128 characters.
+3. Left the optional user list empty. The console listed one existing IAM user, kk_labs_user_860352, but it was not added, so the group has 0 users.
+4. Created the group. The User groups list now shows iamgroup_jim with Users 0 and Permissions Not defined.
+
+Important Concepts Learned
+- IAM user group: A collection of IAM users that share permissions. Permissions attached to the group apply to every member, which is easier to manage than attaching them to each user.
+- Group vs user: A group cannot sign in and has no credentials of its own. It only holds users and policies.
+- Permissions Not defined: A new group has no policies attached, so its members would have no access until a policy is added.
+- Optional membership: Users can be added at creation or later from the group's Users tab.
+
+Troubleshooting
+- The group shows a warning icon next to 0 users and next to Not defined permissions. These are expected for an empty group with no policies attached.
+
+Key Takeaway
+Create a group first, then attach policies to the group and add users to it. A group created without policies or members grants nothing until both are set.
+
+Security Note: The group grants no permissions yet. Attach only the policies the team needs, following least privilege.
