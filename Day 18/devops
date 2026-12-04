@@ -1,0 +1,35 @@
+Day 18 – Install and Configure MariaDB on the Nautilus DB Server (DevOps / Linux)
+
+Objective
+
+The Nautilus application team needs a database server in Stratos Datacenter. On the DB server (stdb01), install and configure MariaDB, create the database kodekloud_db4, create the user kodekloud_roy with the password given in the task, and grant that user full permissions on kodekloud_db4.
+
+Environment
+Server        Host       User     Role
+DB server     stdb01     peter    MariaDB server
+
+Steps Performed
+1. Logged in to stdb01 as peter.
+2. Installed the server with sudo yum install mariadb-server. The transaction installed mariadb-server 3:10.5.29-5.el9 from appstream, along with its dependencies, including mariadb, mariadb-common, mariadb-errmsg, and mariadb-backup as weak dependencies.
+3. Opened the MariaDB monitor as root with sudo mariadb -u root. The server reported version 10.5.29-MariaDB.
+4. Created the user: create user 'kodekloud_roy'@'localhost' identified by '...'; The password is set as given in the task and is not recorded in these notes. MariaDB returned Query OK, 0 rows affected.
+5. Granted privileges: GRANT ALL PRIVILEGES ON kodekloud_db4.* TO 'kodekloud_roy'@'localhost'; MariaDB returned Query OK, 0 rows affected.
+6. Verified the grants with SHOW GRANTS FOR 'kodekloud_roy'@'localhost';. The output lists GRANT USAGE on *.* and GRANT ALL PRIVILEGES ON `kodekloud_db4`.* for the user at localhost. The password hash in the output is not recorded here.
+
+Troubleshooting
+- SHOW USERS is not a MariaDB command, so it failed. To list users, run SELECT User, Host FROM mysql.user;.
+- The grant without .* fails to target the database. Without .*, MariaDB treats kodekloud_db4 as a table name in the currently selected database. Adding .* applies the grant to every table in kodekloud_db4.
+- The database creation step (create database kodekloud_db4) is not shown in these screenshots, so it is not recorded as a completed step here. The grant succeeded, which means the database must exist before the grant is applied.
+
+Important Concepts Learned
+- MariaDB as a MySQL-compatible server: MariaDB uses the same SQL syntax as MySQL for user and privilege management.
+- User identity: 'user'@'host' is the account identity. kodekloud_roy@localhost can only log in from the local machine.
+- GRANT scope: database.* grants privileges on every table in the database. database.table grants them on one table, and *.* grants them server-wide.
+- Privilege check: SHOW GRANTS FOR shows exactly what a user can do, which is the quickest way to confirm a grant.
+- mysql.user: The system table that holds all accounts and their hosts. Querying it lists users.
+- Start and enable: After installing, the service must be started and enabled with systemctl before clients can connect.
+
+Key Takeaway
+Create the user with its host, grant privileges on database.* so the grant covers all tables, and verify with SHOW GRANTS before handing the database to the application team.
+
+Security Note: The user is limited to localhost, so it cannot log in remotely. The password is kept out of these notes; store it in a secrets manager or another restricted location.

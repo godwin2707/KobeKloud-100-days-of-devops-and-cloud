@@ -1,0 +1,37 @@
+Day 18 – Create an IAM Policy for Read-Only EC2 Access (AWS)
+
+Objective
+
+The Nautilus DevOps team needs a customer managed IAM policy named iampolicy_javed that lets users view EC2 instances, images, snapshots, and tags in the console, without the ability to change anything.
+
+Configuration / Environment
+Resource        Name / ID                 Details
+IAM policy      iampolicy_javed           Customer managed, JSON policy, Version 2012-10-17
+
+Policy document
+Statement: EC2ReadOnlyConsoleAccess
+Effect: Allow
+Actions: ec2:DescribeInstances, ec2:DescribeImages, ec2:DescribeSnapshots, ec2:DescribeTags
+Resource: *
+
+Steps Performed
+1. Opened the IAM console and went to Policies, then chose Create policy.
+2. On Specify permissions, switched the Policy editor from Visual to JSON.
+3. Entered the policy document above. The statement has the Sid EC2ReadOnlyConsoleAccess, allows four ec2 Describe actions, and applies to all resources.
+4. Moved to Review and create and entered the policy name iampolicy_javed. The description was left blank because it is optional.
+5. The review page shows the policy name and the permissions from step 3, ready to create.
+
+Important Concepts Learned
+- Customer managed policy: A policy you create and maintain yourself. It can be attached to users, groups, or roles.
+- JSON policy structure: Version sets the policy language version, and Statement holds one or more rules. Each rule has an Effect (Allow or Deny), Action (the API calls), and Resource (what the actions apply to).
+- Describe actions: The ec2:Describe* actions only read information. They cannot start, stop, or change resources, which makes them suitable for read-only console access.
+- Resource "*": Applies the statement to all resources of that type. Narrow it to specific ARNs when the team needs tighter control.
+- Visual vs JSON editor: The visual editor builds the same JSON. Using JSON gives exact control over actions and resources.
+
+Troubleshooting
+- No errors came up. The policy name matches the task requirement, so no change was needed.
+
+Key Takeaway
+Write read-only access as explicit Describe actions in a customer managed policy, then attach it to a group or user rather than to each individual.
+
+Security Note: The Resource is set to "*", which covers every EC2 resource in the account. This is acceptable for read-only Describe actions, but the scope can be narrowed if needed.
