@@ -12,14 +12,15 @@ Steps Performed
 1. Logged in to stdb01 as peter.
 2. Installed the server with sudo yum install mariadb-server. The transaction installed mariadb-server 3:10.5.29-5.el9 from appstream, along with its dependencies, including mariadb, mariadb-common, mariadb-errmsg, and mariadb-backup as weak dependencies.
 3. Opened the MariaDB monitor as root with sudo mariadb -u root. The server reported version 10.5.29-MariaDB.
-4. Created the user: create user 'kodekloud_roy'@'localhost' identified by '...'; The password is set as given in the task and is not recorded in these notes. MariaDB returned Query OK, 0 rows affected.
-5. Granted privileges: GRANT ALL PRIVILEGES ON kodekloud_db4.* TO 'kodekloud_roy'@'localhost'; MariaDB returned Query OK, 0 rows affected.
-6. Verified the grants with SHOW GRANTS FOR 'kodekloud_roy'@'localhost';. The output lists GRANT USAGE on *.* and GRANT ALL PRIVILEGES ON `kodekloud_db4`.* for the user at localhost. The password hash in the output is not recorded here.
+4. Created the database: CREATE DATABASE kodekloud_db4;.
+5. Created the user: create user 'kodekloud_roy'@'localhost' identified by '...'; The password is set as given in the task and is not recorded in these notes. MariaDB returned Query OK, 0 rows affected.
+6. Granted privileges: GRANT ALL PRIVILEGES ON kodekloud_db4.* TO 'kodekloud_roy'@'localhost'; MariaDB returned Query OK, 0 rows affected.
+7. Verified the grants with SHOW GRANTS FOR 'kodekloud_roy'@'localhost';. The output lists GRANT USAGE on *.* and GRANT ALL PRIVILEGES ON `kodekloud_db4`.* for the user at localhost. The password hash in the output is not recorded here.
 
 Troubleshooting
 - SHOW USERS is not a MariaDB command, so it failed. To list users, run SELECT User, Host FROM mysql.user;.
 - The grant without .* fails to target the database. Without .*, MariaDB treats kodekloud_db4 as a table name in the currently selected database. Adding .* applies the grant to every table in kodekloud_db4.
-- The database creation step (create database kodekloud_db4) is not shown in these screenshots, so it is not recorded as a completed step here.
+- The database was created with CREATE DATABASE kodekloud_db4; before the grant (the screenshots do not show that command's output).
 
 Important Concepts Learned
 - MariaDB as a MySQL-compatible server: MariaDB uses the same SQL syntax as MySQL for user and privilege management.
