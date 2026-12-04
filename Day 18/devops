@@ -19,7 +19,7 @@ Steps Performed
 Troubleshooting
 - SHOW USERS is not a MariaDB command, so it failed. To list users, run SELECT User, Host FROM mysql.user;.
 - The grant without .* fails to target the database. Without .*, MariaDB treats kodekloud_db4 as a table name in the currently selected database. Adding .* applies the grant to every table in kodekloud_db4.
-- The database creation step (create database kodekloud_db4) is not shown in these screenshots, so it is not recorded as a completed step here. The grant succeeded, which means the database must exist before the grant is applied.
+- The database creation step (create database kodekloud_db4) is not shown in these screenshots, so it is not recorded as a completed step here.
 
 Important Concepts Learned
 - MariaDB as a MySQL-compatible server: MariaDB uses the same SQL syntax as MySQL for user and privilege management.
