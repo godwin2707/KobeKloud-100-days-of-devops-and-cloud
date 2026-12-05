@@ -1,0 +1,30 @@
+Day 19 – Attach an IAM Policy to an IAM User (AWS)
+
+Objective
+
+The Nautilus DevOps team already has an IAM user named iamuser_javed and a customer managed policy named iampolicy_javed. Attach iampolicy_javed to iamuser_javed so the user gets the read-only EC2 permissions defined in that policy.
+
+Configuration / Environment
+Resource        Name / ID                 Details
+IAM user        iamuser_javed             Target identity
+IAM policy      iampolicy_javed           Customer managed, read-only EC2 Describe actions (created on Day 18)
+
+Steps Performed
+1. Opened the IAM console and went to Policies. Searched for iampolicy_javed. The list shows 1 match, Type Customer managed, Used as None.
+2. Selected iampolicy_javed and chose Actions, then Attach.
+3. On the Attach as a permissions policy page, the IAM Entities list shows 3 entities: iamuser_javed (IAM Users), kk_labs_user_321149 (IAM Users), and OrganizationAccountAccessRole (Roles).
+4. Selected iamuser_javed. The list shows 1 of 3 entities selected, and the other two are left unchecked.
+
+Troubleshooting
+- The screenshots end at the entity selection, so the final Attach policy click and its confirmation are not shown in this note.
+
+Important Concepts Learned
+- Attaching a policy: A customer managed policy grants nothing until it is attached to a user, group, or role. Creating it alone does not change any permissions.
+- Used as: The Policies list shows Used as None for an unattached policy and lists the identities once attached. This column is the quickest check.
+- Entity types: The Attach page can target IAM users, user groups, and roles. Attaching to a user applies the policy only to that user, while attaching to a group applies it to every member.
+- Selective attachment: Only the entity named in the task is selected, which keeps the change narrow.
+
+Key Takeaway
+Attaching a policy is the step that gives it effect. Select only the entity the task names, then confirm the policy shows the user under Used as.
+
+Security Note: The policy is read-only and applies to all EC2 resources, so the attachment grants visibility into every instance, image, snapshot, and tag in the account.

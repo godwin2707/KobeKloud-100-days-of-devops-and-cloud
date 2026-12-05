@@ -1,0 +1,36 @@
+Day 19 – Host Two Static Websites with Apache on stapp03 (DevOps / Linux)
+
+Objective
+
+xFusionCorp Industries plans to host two static websites in Stratos Datacenter. The sites are still in development, but the server must be ready. On app server 3 (stapp03), install httpd and its dependencies, make Apache serve on port 5004, and deploy two backups from the jump host so that http://localhost:5004/blog/ and http://localhost:5004/cluster/ both work.
+
+Environment
+Server        Host       User     Role
+App Server 3  stapp03    banner   Apache web server on port 5004
+Jump host     jump-host  thor     Source of the blog and cluster backups
+
+Steps Performed
+1. Logged in to stapp03 as banner and installed Apache with sudo yum install httpd. The transaction installed httpd 2.4.62-17.el9 from appstream, with its dependencies apr, apr-util, httpd-core, httpd-filesystem, httpd-tools, and mailcap.
+2. Edited the main configuration file with sudo nano /etc/httpd/conf/httpd.conf. The Listen 12.34.56.78:80 line was commented out, and Listen 5004 was added so Apache serves on port 5004.
+3. From the jump host as thor, copied the backups to stapp03's /tmp with scp -r: scp -r /home/thor/blog banner@stapp03:/tmp/ and scp -r /home/thor/cluster banner@stapp03:/tmp/. Each copy transferred index.html, 117 bytes for blog and 120 bytes for cluster.
+4. On stapp03, moved the directories into the web root with sudo mv /tmp/blog /var/www/html/ and sudo mv /tmp/cluster /var/www/html/. Both moves completed without output.
+5. Checked the web root with sudo ls /var/www/html/. It lists blog and cluster.
+6. Tested on stapp03 with curl http://localhost:5004/blog/. The response is an HTML page with the heading KodeKloud and the text "This is a sample page for our blog website".
+7. Tested curl http://localhost:5004/cluster/. The response is an HTML page with the heading KodeKloud and the text "This is a sample page for our cluster website".
+
+Troubleshooting
+- The scp command prompts for the password of banner on stapp03. The password is entered at the prompt and is not recorded here.
+- The first curl output appears to run into the next prompt on the same line. This is a terminal display issue, not a failed request, because both pages returned their full HTML.
+- The screenshots do not show the start or enable of the httpd service after the configuration change, so that step is not recorded here.
+
+Important Concepts Learned
+- Listen directive: Sets the address and port Apache binds to. Commenting out a Listen line with # removes it, and a bare port such as Listen 5004 binds on all interfaces.
+- Document root: Apache serves files from /var/www/html by default. A subdirectory such as blog serves at /blog/ and loads its index.html.
+- Directory URLs: A request for /blog/ with a trailing slash returns the index.html inside the blog directory.
+- Using /tmp as a staging area: scp copies files into a directory the user can write to, and sudo mv moves them into a root-owned directory like /var/www/html.
+- Package dependencies: The yum install output lists the libraries httpd needs, which is why more than one package is installed.
+
+Key Takeaway
+Install httpd, point it at the port in the Listen directive, and place each site in its own subdirectory under the web root. Test each URL with curl on the server itself before handing it over.
+
+Security Note: The sites are served over plain HTTP on port 5004. Add TLS and a firewall rule before exposing them outside the datacenter.
