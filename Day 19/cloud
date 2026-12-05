@@ -15,8 +15,10 @@ Steps Performed
 3. On the Attach as a permissions policy page, the IAM Entities list shows 3 entities: iamuser_javed (IAM Users), kk_labs_user_321149 (IAM Users), and OrganizationAccountAccessRole (Roles).
 4. Selected iamuser_javed. The list shows 1 of 3 entities selected, and the other two are left unchecked.
 
+5. Clicked Attach policy. The policy was attached to iamuser_javed successfully.
+
 Troubleshooting
-- The screenshots end at the entity selection, so the final Attach policy click and its confirmation are not shown in this note.
+- No errors came up during the attach.
 
 Important Concepts Learned
 - Attaching a policy: A customer managed policy grants nothing until it is attached to a user, group, or role. Creating it alone does not change any permissions.

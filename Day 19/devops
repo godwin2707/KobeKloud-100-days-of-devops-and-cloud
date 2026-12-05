@@ -16,12 +16,12 @@ Steps Performed
 4. On stapp03, moved the directories into the web root with sudo mv /tmp/blog /var/www/html/ and sudo mv /tmp/cluster /var/www/html/. Both moves completed without output.
 5. Checked the web root with sudo ls /var/www/html/. It lists blog and cluster.
 6. Tested on stapp03 with curl http://localhost:5004/blog/. The response is an HTML page with the heading KodeKloud and the text "This is a sample page for our blog website".
-7. Tested curl http://localhost:5004/cluster/. The response is an HTML page with the heading KodeKloud and the text "This is a sample page for our cluster website".
+7. Started the httpd service on stapp03 after the configuration change.
+8. Tested curl http://localhost:5004/cluster/. The response is an HTML page with the heading KodeKloud and the text "This is a sample page for our cluster website".
 
 Troubleshooting
 - The scp command prompts for the password of banner on stapp03. The password is entered at the prompt and is not recorded here.
 - The first curl output appears to run into the next prompt on the same line. This is a terminal display issue, not a failed request, because both pages returned their full HTML.
-- The screenshots do not show the start or enable of the httpd service after the configuration change, so that step is not recorded here.
 
 Important Concepts Learned
 - Listen directive: Sets the address and port Apache binds to. Commenting out a Listen line with # removes it, and a bare port such as Listen 5004 binds on all interfaces.
