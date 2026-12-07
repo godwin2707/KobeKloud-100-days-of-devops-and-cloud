@@ -1,0 +1,33 @@
+Day 20 – Create an IAM Role for EC2 with a Custom Policy (AWS)
+
+Objective
+
+Create an IAM role named iamrole_jim with the trusted entity type AWS service and the use case EC2, and attach the custom policy iampolicy_jim to it.
+
+Configuration / Environment
+Resource        Name / ID          Details
+IAM role        iamrole_jim        Trusted entity: AWS service, use case: EC2
+IAM policy      iampolicy_jim      Custom (customer managed) policy
+
+Steps Performed
+Written from the task instructions. No screenshots of these steps were provided.
+1. Opened the IAM Dashboard and chose Roles from the navigation pane.
+2. Chose Create role and selected AWS service under Trusted entity type.
+3. Under Use case, selected EC2, then chose Next.
+4. On the Add permissions step, searched for iampolicy_jim, selected it, and chose Next.
+5. On the Name, review, and create step, entered the role name iamrole_jim and chose Create role.
+
+Important Concepts Learned
+- IAM role: An identity with permissions but no long-term credentials. A trusted entity assumes it temporarily, so no password or access key is stored with it.
+- Trust policy: Defines who can assume the role. Choosing AWS service with the EC2 use case creates a trust policy that lets EC2 instances assume the role.
+- Instance profile: EC2 uses a role through an instance profile. The console creates one with the same name when an EC2 role is created.
+- Customer managed policy: A policy you create yourself, as on Day 18. It can be attached to roles the same way it is attached to users.
+- Roles vs users: A user has long-term credentials for a person or app. A role is assumed by a service or another identity and grants temporary credentials.
+
+Troubleshooting
+- No issues are recorded, since the note is based on the instructions and not on a run.
+
+Key Takeaway
+An EC2 role needs a trust policy for the EC2 service and a permissions policy that grants what the instance needs. Attach the role to an instance through its instance profile.
+
+Security Note: Attach only the permissions the instance needs, following least privilege. Review iampolicy_jim before attaching it to a role that EC2 instances can assume.

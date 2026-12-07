@@ -1,0 +1,39 @@
+Day 20 – Nginx with PHP-FPM 8.2 on App Server 3 (DevOps / Linux)
+
+Objective
+
+Set up Nginx to serve PHP pages on App Server 3 (stapp03, CentOS Stream 9). Nginx listens on port 8099 with document root /var/www/html. PHP-FPM 8.2 listens on the Unix socket /var/run/php-fpm/default.sock. Verify with curl from the jump host on /index.php and /info.php.
+
+Environment
+Server        Host       User     Role
+App Server 3  stapp03    banner   Nginx and PHP-FPM 8.2
+Jump host     jump-host  thor     Used to test with curl
+
+Steps Performed
+Written from study notes on this lab. No screenshots of these steps were provided.
+1. Installed Nginx with sudo yum install -y nginx.
+2. Reset the default PHP stream and enabled PHP 8.2: sudo yum module reset php -y, then sudo yum module enable php:8.2 -y.
+3. Installed PHP-FPM and the CLI: sudo yum install -y php-fpm php-cli. Checked the versions with nginx -v and php -v.
+4. Created the socket directory with sudo mkdir -p /var/run/php-fpm and edited /etc/php-fpm.d/www.conf: user and group set to nginx, listen set to /var/run/php-fpm/default.sock, listen.acl_users commented out, and listen.owner, listen.group, and listen.mode set to nginx, nginx, and 0660.
+5. Edited /etc/nginx/nginx.conf to add a server block for port 8099 with root /var/www/html and index index.php. The include /etc/nginx/default.d/*.conf line was commented out. A location ~ \.php$ block passes requests to fastcgi_pass unix:/var/run/php-fpm/default.sock.
+6. Validated the configuration with sudo nginx -t, then ran sudo systemctl enable --now php-fpm nginx and sudo systemctl restart php-fpm nginx.
+7. Checked the socket with ls -la /var/run/php-fpm/default.sock. The expected permissions are srw-rw---- owned by nginx:nginx.
+8. From the jump host as thor, tested with curl -i http://stapp03:8099/index.php and curl -i http://stapp03:8099/info.php.
+
+Troubleshooting
+- Remi repo errors (php:remi-8.2 not found): CentOS Stream 9 already includes PHP 8.2 in appstream, so the Remi repo is not needed. Check /etc/os-release first.
+- php -v still showed PHP 8.0.30: installing php-fpm before enabling the 8.2 stream pulled in the default 8.0 packages. Enabling a stream does not replace installed RPMs. Remove the existing php packages with sudo yum remove -y 'php*', then enable php:8.2 and reinstall.
+- Socket owned by root:root: CentOS 9 sets listen.acl_users = apache,nginx by default. Comment that line out and set listen.owner, listen.group, and listen.mode explicitly.
+- 404 Not Found on /index.php: installing php-fpm adds /etc/nginx/default.d/php.conf, which has a PHP location block that points to a different socket. Because the default.d include was above the custom block, Nginx matched it first. Comment out the include.
+
+Important Concepts Learned
+- Nginx and PHP-FPM: Nginx serves static files itself and passes .php requests over FastCGI to PHP-FPM. PHP-FPM runs the script and returns the output.
+- Unix socket: fastcgi_pass to a socket path avoids a network port between Nginx and PHP-FPM. The socket's owner and mode decide which users can connect.
+- Module streams: On CentOS Stream 9, dnf module enable php:8.2 selects the PHP version. Changing a stream does not change packages that are already installed.
+- Location matching: Nginx checks location blocks in a set order, so a conflicting block from an included file can take precedence over the custom one.
+- SCRIPT_FILENAME: Tells PHP-FPM which script to run. It is built from $document_root and $fastcgi_script_name.
+
+Key Takeaway
+Pick the PHP stream before installing PHP-FPM, set the socket owner and mode explicitly, and remove conflicting default config so the custom PHP location block is the one Nginx uses. Test both /index.php and /info.php from the jump host.
+
+Security Note: info.php prints the full PHP configuration. Remove it after testing, since it exposes server details to anyone who can reach port 8099.
