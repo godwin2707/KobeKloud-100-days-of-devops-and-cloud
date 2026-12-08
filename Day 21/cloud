@@ -1,0 +1,11 @@
+Day 21 – Setting Up an EC2 Instance with an Elastic IP for Application Hosting (AWS)
+
+Objective
+
+Launch an EC2 instance and associate an Elastic IP with it so the application host keeps a stable public address.
+
+Steps Performed
+Details were not provided. Steps and resource IDs will be added once the task details or screenshots are available.
+
+Key Takeaway
+An Elastic IP gives an EC2 instance a static public IPv4 address that stays the same across stops and starts, which suits hosting an application that clients reach by address.
