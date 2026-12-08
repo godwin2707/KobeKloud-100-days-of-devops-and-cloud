@@ -1,0 +1,29 @@
+Day 21 – Create a Bare Git Repository on the Storage Server (DevOps / Linux)
+
+Objective
+
+Install Git on the Storage Server (ststor01) in Stratos DC and create a bare repository at /opt/news.git for the Nautilus development team's new application project.
+
+Environment
+Server          Host      User     Role
+Storage Server  ststor01  natasha  Git server holding /opt/news.git
+
+Steps Performed
+1. Installed Git with the package manager: sudo yum install git. Git 2.52.0-1.el9 was installed from the appstream repository along with its dependencies (git-core, git-core-doc, perl-Git and others). The install was confirmed with y.
+2. Created the target directory: sudo mkdir -p /opt/news.git.
+3. Moved into the directory with cd /opt/news.git and checked its contents with ls.
+4. Initialized the bare repository with sudo git init --bare. Git reported "Initialized empty Git repository in /opt/news.git/".
+
+Troubleshooting
+- git init --bare without sudo failed with "/opt/news.git/hooks/: Permission denied". The directory was created by root, so the initialization needed sudo.
+- sudo cd /opt/news.git was used first. cd is a shell builtin, so sudo cannot run it. Use plain cd to change directory, and sudo only for commands that write to the protected path.
+- Git printed a hint that the default initial branch is master and will become main in Git 3.0. The branch name can be set with git config --global init.defaultBranch main, or renamed later with git branch -m. The hint did not stop the repository from being created.
+
+Important Concepts Learned
+- Bare repository: Contains only Git's internal data (HEAD, config, objects, refs, hooks) and no working copy. The server holds history only, so no one edits files on it directly.
+- git init --bare: Creates a repository meant to receive pushes. A normal git init on a server would create a working tree, and pushes to the checked-out branch would be refused.
+- Directory ownership: Creating the repo under /opt needs root, so the hooks directory is only writable with sudo at setup time.
+- Multiple developers: Each developer clones the bare repo, edits locally, and pushes. If someone else pushed first, git push is rejected with "fetch first", and the developer must pull, resolve conflicts on their own laptop, and push again.
+
+Key Takeaway
+A shared Git server should hold a bare repository. Create it with git init --bare, keep the working files on each developer's machine, and use push and pull to exchange changes.
