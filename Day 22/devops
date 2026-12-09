@@ -1,0 +1,27 @@
+Day 22 – Clone a Bare Git Repository to the Storage Server (DevOps / Linux)
+
+Objective
+
+On the Storage Server (ststor01) in Stratos DC, clone /opt/cluster.git into /usr/src/kodekloudrepos/cluster as the natasha user, so the Nautilus application team has a working copy of the repository.
+
+Environment
+Server          Host      User     Role
+Storage Server  ststor01  natasha  Holds /opt/cluster.git and the clone at /usr/src/kodekloudrepos/cluster
+
+Steps Performed
+1. Changed to the target parent directory: cd /usr/src/kodekloudrepos.
+2. Cloned the repository without sudo: git clone /opt/cluster.git. The clone was created as cluster. Git warned "You appear to have cloned an empty repository", which is expected because the source has no commits yet.
+3. Confirmed the clone with ls. The cluster directory is present.
+4. Changed into the clone and checked its state with git status. The output shows "On branch master" and "No commits yet", with nothing to commit.
+
+Troubleshooting
+- None. The task required the clone to run as natasha, not with sudo or root, so the new directory is owned by natasha. The source repository and existing directories were not changed.
+
+Important Concepts Learned
+- git clone from a local path: Copies the repository's history and configures origin to point to /opt/cluster.git.
+- Cloning an empty repository: Git creates the working directory and warns that there are no commits to check out. The branch shows as master until the first commit is made.
+- Working copy vs bare repository: A clone is a non-bare repository with a working tree and a .git folder. The bare source at /opt/cluster.git has no working tree.
+- Ownership: Running git clone without sudo keeps the new files owned by the user who ran it, which avoids root-owned files in the team's working directory.
+
+Key Takeaway
+Clone a bare repository as the user who will work on it, not with sudo, so the working copy keeps the correct ownership. Check git status afterwards to confirm the clone and its branch.

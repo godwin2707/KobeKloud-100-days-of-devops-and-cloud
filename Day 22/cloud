@@ -1,0 +1,33 @@
+Day 22 – Create an EC2 Instance with Passwordless SSH from aws-client (AWS)
+
+Objective
+
+Launch a t2.micro EC2 instance named nautilus-ec2 and allow passwordless SSH to it as root from the aws-client landing host, using a key pair created on aws-client.
+
+Environment
+Host         Role
+aws-client   Landing host. Generates the SSH key and connects to the instance.
+nautilus-ec2 EC2 instance, Amazon Linux 2023 (kernel-6.18 AMI), t2.micro, us-east-1d.
+
+Steps Performed
+1. On aws-client, generated a key pair with ssh-keygen -t rsa. The key was saved to /root/.ssh/id_rsa and /root/.ssh/id_rsa.pub with no passphrase.
+2. Launched the instance from the EC2 console with the Amazon Linux 2023 kernel-6.18 AMI and instance type t2.micro. The instance was named nautilus-ec2 and reached the Running state. Status checks were still Initializing at the time of the screenshot.
+3. Printed the public key with cat /root/.ssh/id_rsa.pub on aws-client.
+4. On the EC2 instance as ec2-user, created the root SSH directory with sudo mkdir -p /root/.ssh, then appended the public key to /root/.ssh/authorized_keys with echo and sudo tee -a.
+5. Set ownership and permissions: sudo chown -R root:root /root/.ssh, sudo chmod 700 /root/.ssh, and sudo chmod 600 /root/.ssh/authorized_keys.
+6. Enabled root login over SSH: sudo sed -i 's/^#*PermitRootLogin.*/PermitRootLogin yes/' /etc/ssh/sshd_config, and set disable_root to false in /etc/cloud/cloud.cfg with sudo sed.
+7. Restarted the SSH daemon with sudo systemctl restart sshd, falling back to sudo systemctl restart ssh.
+8. From aws-client, tested with ssh -i /root/.ssh/id_rsa root@<public IP>. The connection succeeded without a password and showed the Amazon Linux 2023 banner with a root prompt.
+
+Troubleshooting
+- Root login is blocked by default on this AMI. Two settings control it: PermitRootLogin in sshd_config, and disable_root in cloud-init's cloud.cfg. Both had to be changed for the key login to work.
+
+Important Concepts Learned
+- ssh-keygen -t rsa: Creates a private key (id_rsa, kept secret) and a public key (id_rsa.pub, copied to servers).
+- authorized_keys: Lists the public keys that may log in as that user. Adding the public key lets aws-client log in without a password.
+- File permissions: sshd ignores key files that are readable by other users. The .ssh directory is set to 700 and authorized_keys to 600.
+- PermitRootLogin: Controls whether sshd allows root to log in. The default is usually prohibit-password, which still allows key-based root login.
+- cloud-init disable_root: On cloud images, cloud-init can disable direct root login. This is a separate setting from sshd_config.
+
+Key Takeaway
+Create the key pair on the landing host, add the public key to the target user's authorized_keys with correct permissions, and check both sshd and cloud-init settings before testing the connection.
