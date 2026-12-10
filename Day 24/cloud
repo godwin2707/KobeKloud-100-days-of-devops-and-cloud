@@ -5,12 +5,12 @@ Objective
 Create a new private S3 bucket named devops-sync-105003430, copy all data from devops-s3-105003430 into it, and verify that both buckets hold the same data.
 
 Steps Performed
-Written from the commands in the task. Command output was not provided, so the results of each step are not recorded here.
+Written from the commands in the task. Only the verification output was provided; the other steps' output is not recorded here.
 1. Checked the region of the existing bucket: aws s3api get-bucket-location --bucket devops-s3-105003430.
 2. Created the new bucket in us-east-1: aws s3api create-bucket --bucket devops-sync-105003430 --region us-east-1.
 3. Blocked all public access on the new bucket with aws s3api put-public-access-block, setting BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, and RestrictPublicBuckets to true.
 4. Copied the data with aws s3 sync s3://devops-s3-105003430 s3://devops-sync-105003430.
-5. Verified both buckets with aws s3 ls <bucket> --recursive --summarize, which prints the object count and total size for each bucket.
+5. Verified both buckets with aws s3 ls <bucket> --recursive --summarize. Both buckets reported Total Objects: 4127 and Total Size: 137468775 bytes, so the counts and sizes match.
 
 Important Concepts Learned
 - aws s3api vs aws s3: s3api maps directly to S3 API calls, such as creating buckets and setting access blocks. aws s3 is a higher-level command for copying and syncing objects.
