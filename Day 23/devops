@@ -1,0 +1,36 @@
+Day 23 – Fork a Repository (DevOps / Git)
+
+Objective
+
+Fork Sarah's story-blog repository into the account of user jon on the Git server, so jon has his own copy to work from without changing Sarah's original.
+
+Environment
+Account  Role
+sarah    Owns the original story-blog repository (1 branch, 5 commits, 0 tags)
+jon      Owner of the new fork
+
+Steps Performed
+1. Opened the Explore page and found sarah/story-blog in the list of repositories.
+2. Opened sarah/story-blog and checked the repository before forking. It has 5 commits, 1 branch (master), and 0 tags. The latest commit is a merge of story/frogs-and-ox. The files are frogs-and-ox.txt and lion-and-mouse.txt.
+3. Opened the fork page at sarah/story-blog/fork.
+4. Set the fork options:
+   - Owner: jon
+   - Fork from: sarah/story-blog (shown, not editable)
+   - Repository name: story-blog
+   - Visibility: public. The option to make it private is disabled because forks inherit the original's visibility.
+   - Branch to clone to the fork: All branches
+   - Description: story blog
+5. Clicked Fork Repository.
+6. Checked jon's profile. The story-blog fork is listed under jon's repositories with the description "story blog", and it shows that it was just updated.
+
+Troubleshooting
+- None recorded. The visibility option was greyed out, which is expected for a fork.
+
+Important Concepts Learned
+- Fork: A server-side copy of a repository under another account. The fork has its own URL and its own history, starting from the original's commits.
+- Fork vs clone: A clone copies a repository to your machine. A fork copies it to another account on the server, so you can push to it without access to the original.
+- Branch option: "All branches" copies every branch into the fork. Choosing one branch copies only that branch.
+- Original stays unchanged: Changes jon pushes to his fork do not affect sarah/story-blog. Changes reach the original only through a pull request, which Sarah must accept.
+
+Key Takeaway
+Fork a repository when you want to change it without write access to the original. The fork keeps the full history, and any changes you make go to your own copy until they are proposed back through a pull request.
