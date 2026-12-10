@@ -30,6 +30,8 @@ Important Concepts Learned
 - Fork: A server-side copy of a repository under another account. The fork has its own URL and its own history, starting from the original's commits.
 - Fork vs clone: A clone copies a repository to your machine. A fork copies it to another account on the server, so you can push to it without access to the original.
 - Branch option: "All branches" copies every branch into the fork. Choosing one branch copies only that branch.
+- Gitea vs GitHub, hosting and control: Gitea is self-hosted on your own server, VPS, or Docker, so you own all data and backups. GitHub is a fully managed Microsoft cloud service with no server maintenance.
+- Gitea vs GitHub, resource usage: Gitea is very lightweight and can run on a Raspberry Pi or a 1 GB RAM VPS. GitHub is cloud-hosted, so it uses no local server resources.
 - Original stays unchanged: Changes jon pushes to his fork do not affect sarah/story-blog. Changes reach the original only through a pull request, which Sarah must accept.
 
 Key Takeaway
