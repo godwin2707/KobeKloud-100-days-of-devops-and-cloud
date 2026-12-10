@@ -1,0 +1,23 @@
+Day 24 – Migrate Data Between S3 Buckets with AWS CLI (AWS)
+
+Objective
+
+Create a new private S3 bucket named devops-sync-105003430, copy all data from devops-s3-105003430 into it, and verify that both buckets hold the same data.
+
+Steps Performed
+Written from the commands in the task. Command output was not provided, so the results of each step are not recorded here.
+1. Checked the region of the existing bucket: aws s3api get-bucket-location --bucket devops-s3-105003430.
+2. Created the new bucket in us-east-1: aws s3api create-bucket --bucket devops-sync-105003430 --region us-east-1.
+3. Blocked all public access on the new bucket with aws s3api put-public-access-block, setting BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, and RestrictPublicBuckets to true.
+4. Copied the data with aws s3 sync s3://devops-s3-105003430 s3://devops-sync-105003430.
+5. Verified both buckets with aws s3 ls <bucket> --recursive --summarize, which prints the object count and total size for each bucket.
+
+Important Concepts Learned
+- aws s3api vs aws s3: s3api maps directly to S3 API calls, such as creating buckets and setting access blocks. aws s3 is a higher-level command for copying and syncing objects.
+- Public access block: Four settings that stop a bucket or its objects from being made public, even if an ACL or bucket policy would allow it. Setting all four to true keeps the bucket private.
+- sync: Copies only what is missing or changed between source and destination. Running it again after a change copies only the difference.
+- Verification: Comparing object counts and total sizes with ls --summarize shows whether the copy is complete. It does not compare checksums, so it is a quick check rather than a full integrity check.
+- us-east-1 bucket creation: In this region, create-bucket does not need a LocationConstraint.
+
+Key Takeaway
+Create the destination bucket private from the start, copy with sync, and confirm the result by comparing object counts and sizes on both buckets.
