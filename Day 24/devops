@@ -1,0 +1,30 @@
+Day 24 – Create a Feature Branch from master in the Demo Repository (DevOps / Git)
+
+Objective
+
+On the Storage Server (ststor01) in Stratos DC, create a new branch named xfusioncorp_demo from master in /usr/src/kodekloudrepos/demo, so the Nautilus developers can keep their new features separate. Do not change any code.
+
+Environment
+Server          Host      User     Role
+Storage Server  ststor01  natasha  Holds the demo repository at /usr/src/kodekloudrepos/demo
+
+Steps Performed
+1. Changed into the repository: cd /usr/src/kodekloudrepos/demo.
+2. Allowed Git to work in the directory: git config --global --add safe.directory /usr/src/kodekloudrepos/demo.
+3. Checked the state with git status. The output showed "On branch kodekloud_demo" and "nothing to commit, working tree clean".
+4. Tried to create the branch from master: git checkout -b xfusioncorp_demo master. Git failed with "Unable to create .git/index.lock: Permission denied".
+5. Listed the directory with ls -la. The repository and its files are owned by root:root.
+6. Ran the same command with sudo: sudo git checkout -b xfusioncorp_demo master. Git reported "Switched to a new branch 'xfusioncorp_demo'".
+
+Troubleshooting
+- Permission denied on index.lock: Git needs to write a lock file in .git to change the branch. The repository is owned by root, so a normal user cannot create that file. Running the command with sudo fixed it.
+- Dubious ownership warning: Git blocked access until the directory was added to safe.directory. This setting tells Git to trust the repository despite its owner.
+
+Important Concepts Learned
+- git checkout -b <name> <start>: Creates a new branch from the given starting point and switches to it. Here the start point is master, so the new branch begins with master's history.
+- index.lock: Git creates this lock file while it updates the index. If the user cannot write to .git, the operation fails before any change is made.
+- safe.directory: A safety setting that stops Git from running in a repository owned by another user, which protects against running untrusted repository configs.
+- Ownership after sudo: Because the command ran as root, the new branch's files in .git may be root-owned. Future commands run as natasha may hit the same permission error.
+
+Key Takeaway
+Create a branch from a specific start point with git checkout -b <name> <start>. If the repository is owned by root, the command may need sudo, and it's worth checking ownership afterwards.
