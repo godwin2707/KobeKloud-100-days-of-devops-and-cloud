@@ -1,0 +1,31 @@
+Day 25 – Create the datacenter Branch, Commit index.html, and Merge into master (DevOps / Git)
+
+Objective
+
+In the blog repository at /usr/src/kodekloudrepos/blog on the Storage Server (ststor01), create a branch named datacenter from master, add index.html from /tmp, commit it on that branch, merge the branch back into master, and push both branches to origin.
+
+Environment
+Server          Host      User     Role
+Storage Server  ststor01  natasha  Working copy of /opt/blog.git at /usr/src/kodekloudrepos/blog
+
+Steps Performed
+1. Checked the starting point: sudo git checkout master returned "Already on 'master'" and "Your branch is up to date with 'origin/master'".
+2. Created the new branch: sudo git checkout -b datacenter. Git reported "Switched to a new branch 'datacenter'".
+3. Copied the file into the repo: sudo cp /tmp/index.html . Then ls showed index.html, info.txt, and welcome.txt.
+4. Staged and committed the file: sudo git add index.html, then sudo git commit -m "Add index.html to datacenter branch". The commit is 6a167de, with 1 file changed and 1 insertion.
+5. Switched back to master: sudo git checkout master.
+6. Merged the branch: sudo git merge datacenter. Git performed a fast-forward from c2358c8 to 6a167de and added index.html.
+7. Pushed master: sudo git push origin master. The push updated origin's master from c2358c8 to 6a167de.
+8. Pushed the new branch: sudo git push origin datacenter. Git created datacenter on /opt/blog.git.
+
+Troubleshooting
+- None recorded. All commands were run with sudo, as in earlier steps on this repository.
+
+Important Concepts Learned
+- Branch from a start point: git checkout -b creates a branch at the current commit, which here is master's latest commit.
+- Commit on a feature branch: Changes made on datacenter stay off master until they are merged.
+- Fast-forward merge: When master has no new commits since the branch was created, Git moves master's pointer forward to the branch's tip. No merge commit is created.
+- Pushing several branches: Each branch must be pushed separately. Here master moved forward and datacenter was created on origin.
+
+Key Takeaway
+Create the branch, commit the change there, merge it back when it is ready, and push each branch to origin. Because master had no new commits, the merge was a fast-forward.
