@@ -1,0 +1,38 @@
+Day 24 – Application Load Balancer in Front of an EC2 Instance (AWS)
+
+Objective
+
+Put an internet-facing Application Load Balancer named nautilus-alb in front of the nautilus-ec2 instance, which runs Nginx. Create a target group named nautilus-tg and a security group named nautilus-sg that opens port 80 to the public. Route ALB traffic on port 80 to port 80 on the instance.
+
+Environment
+Resource        Details
+nautilus-alb    Application Load Balancer, internet-facing, IPv4, HTTP:80 listener
+nautilus-tg     Target group, Instance type, HTTP:80, 1 registered target
+nautilus-sg     Security group for the ALB, allows port 80 from anywhere
+nautilus-ec2    t2.micro instance i-08faba4b8f27d1a0b in us-east-1c, Amazon Linux, Nginx running
+VPC             vpc-096465bae8d2eafe8
+
+Steps Performed
+1. Created the security group nautilus-sg with an inbound rule for TCP port 80 from anywhere (0.0.0.0/0). It is attached to the ALB.
+2. Created the target group nautilus-tg with target type Instance, protocol HTTP, port 80, in the same VPC. Registered nautilus-ec2 (i-08faba4b8f27d1a0b) as the target.
+3. Created the ALB nautilus-alb as internet-facing with IPv4 addresses, in the same VPC, with nautilus-sg attached. The first attempt selected us-east-1a and us-east-1b only.
+4. Added a listener on HTTP:80 with a default rule that forwards to nautilus-tg.
+5. Checked the ALB. The target was Unused, because nautilus-ec2 is in us-east-1c and the ALB had no subnet in that zone. Requests to the ALB DNS name returned 503 Service Temporarily Unavailable.
+6. Edited the ALB's Availability Zones and subnets and enabled us-east-1c with subnet-0b3f135b8e1d34a0d, so the ALB has subnets in us-east-1a, 1b, and 1c.
+7. Edited the inbound rules of the default security group attached to nautilus-ec2 (sg-08fcebc336879c32d). The rule is HTTP, TCP port 80, with the source set to the security group nautilus-sg (sg-01362473a200b830a) rather than 0.0.0.0/0. Saved the rule.
+8. Checked the target group. nautilus-ec2 became Healthy, with 1 healthy and 0 unhealthy targets.
+9. Opened the ALB DNS name in a browser. The default Nginx page "Welcome to nginx!" was returned.
+
+Troubleshooting
+- 503 Service Temporarily Unavailable: The ALB had no subnet in us-east-1c, where the target instance was running, so the target was Unused and no healthy target was available. Adding the us-east-1c subnet to the ALB fixed it.
+- 0.0.0.0/0 not allowed on the instance rule: AWS does not allow a CIDR source on a rule that references a security group. The instance rule had to use the nautilus-sg group as its source, so only traffic that passes through the ALB reaches port 80 on the instance.
+
+Important Concepts Learned
+- Application Load Balancer: Receives requests on a listener and forwards them to a target group based on rules. The default rule applies when no other rule matches.
+- Target group: The set of targets, here one EC2 instance, and the port and protocol used to reach them. Health checks decide which targets receive traffic.
+- Availability Zones: An ALB only sends traffic to targets in zones where it has a subnet. A target in an unenabled zone is shown as Unused.
+- Security group referencing: A rule can allow traffic from another security group instead of an IP range. This keeps direct access to the instance closed and limits port 80 to traffic from the ALB.
+- Internet-facing vs internal: An internet-facing ALB has public IP addresses and needs public subnets. An internal ALB uses private addresses only.
+
+Key Takeaway
+Put the ALB in every Availability Zone that holds a target, and let the instance's security group accept port 80 only from the ALB's security group. Check the target group's health after each change, because a target in an unenabled zone will not receive any traffic.
