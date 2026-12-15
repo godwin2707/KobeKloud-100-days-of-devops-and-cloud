@@ -1,0 +1,35 @@
+Day 25 – Launch an EC2 Instance and Create a CloudWatch CPU Alarm (AWS)
+
+Objective
+
+Launch an Ubuntu EC2 instance named devops-ec2 and create a CloudWatch alarm named devops-alarm. The alarm triggers when average CPUUtilization is 90% or higher for one consecutive 5-minute period and sends a notification to the existing SNS topic devops-sns-topic.
+
+Environment
+Resource        Details
+devops-ec2      EC2 instance, Ubuntu AMI, us-east-1. Instance ID i-02ac9827d5a4d9959 appears in the alarm's metric.
+devops-alarm    CloudWatch alarm, namespace AWS/EC2, metric CPUUtilization, statistic Average, period 5 minutes
+devops-sns-topic SNS topic already created; used as the alarm action
+
+Steps Performed
+1. Launched an EC2 instance from an Ubuntu AMI for devops-ec2.
+2. Opened CloudWatch and chose Create alarm. Selected the Metrics data source and the Classic metric type.
+3. Browsed to EC2, Per-Instance Metrics, and selected CPUUtilization for the instance ID i-02ac9827d5a4d9959.
+4. Set the statistic to Average and the period to 5 minutes.
+5. Set the static threshold to Greater/Equal (>=) 90.
+6. Named the alarm devops-alarm. The description was left empty.
+7. Set the alarm action to In alarm, selected the existing SNS topic devops-sns-topic, and saved the alarm.
+8. Checked the Alarms list. devops-alarm showed Actions enabled and a Warning, and its state was Insufficient data. The condition read CPUUtilization >= 90 for the configured period.
+
+Troubleshooting
+- The alarm showed Insufficient data immediately after creation, because CloudWatch needs datapoints from the instance before it can evaluate the threshold.
+- The Warning beside Actions enabled appeared because devops-sns-topic had no endpoints. An alarm can fire, but no one receives the notification until an email or other endpoint is subscribed to the topic.
+
+Important Concepts Learned
+- CloudWatch alarm: Watches one metric and changes state (OK, In alarm, or Insufficient data) based on a threshold, over a set number of periods.
+- Statistic and period: Average over a 5-minute period means CloudWatch compares the average CPU of each 5-minute window against the threshold.
+- Threshold operator: Greater/Equal (>=) triggers at exactly 90%, while Greater (>) triggers only above it.
+- SNS topic as alarm action: The alarm publishes to the topic, and the topic delivers to its subscribers. A topic with no subscriptions still records the alarm but delivers nothing.
+- Insufficient data: Shown when CloudWatch has no datapoints yet. It is not the same as OK.
+
+Key Takeaway
+Create the alarm with the right metric, statistic, period, and threshold, then confirm the SNS topic has a subscriber. Without a subscriber the alarm can trigger, but no one is told.
