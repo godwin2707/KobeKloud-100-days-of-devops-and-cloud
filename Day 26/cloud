@@ -30,6 +30,7 @@ Important Concepts Learned
 - Shebang line: #!/bin/bash at the top tells the system which interpreter runs the script.
 - apt update before install: Refreshes the package index so the install uses current package lists.
 - enable vs start: systemctl start runs Nginx now. systemctl enable makes it start automatically after a reboot. The script uses both.
+- Terraform equivalent: The same script can be set in Terraform with the user_data or user_data_base64 argument of the aws_instance resource. For Auto Scaling, set it in an aws_launch_template. This was not done in this task; it is noted for reference.
 - Auto-assigned public IP: The public address is assigned at launch and can change if the instance is stopped and started. An Elastic IP keeps it fixed.
 
 Key Takeaway
