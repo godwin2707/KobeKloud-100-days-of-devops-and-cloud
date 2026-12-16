@@ -1,0 +1,36 @@
+Day 26 – Launch an EC2 Web Server with a User Data Script (AWS)
+
+Objective
+
+Launch an EC2 instance named xfusion-ec2 from an Ubuntu AMI that installs and starts Nginx automatically at boot, and confirm that Nginx is reachable from the internet over HTTP on port 80.
+
+Environment
+Resource       Details
+xfusion-ec2    Instance i-0c237af3cd58288f0, t3.micro, state Running
+Public IP      100.27.212.5 (auto-assigned, no Elastic IP)
+Private IP     172.31.31.219
+
+Steps Performed
+1. Opened Launch an instance and set the instance name to xfusion-ec2.
+2. Selected an Ubuntu AMI as the task required.
+3. Entered the following in the User data field, which runs once when the instance first starts:
+   #!/bin/bash
+   sudo apt -y update
+   sudo apt install -y nginx
+   sudo systemctl enable nginx
+   sudo systemctl start nginx
+4. Launched the instance and checked the instance summary. It was Running with public IPv4 address 100.27.212.5.
+5. Opened http://100.27.212.5 in a browser. The default page "Welcome to nginx!" loaded.
+
+Troubleshooting
+- None recorded.
+
+Important Concepts Learned
+- User data: A script that EC2 runs once on first boot. It lets you set up a server without logging in, so the same configuration applies to every new instance from that launch.
+- Shebang line: #!/bin/bash at the top tells the system which interpreter runs the script.
+- apt update before install: Refreshes the package index so the install uses current package lists.
+- enable vs start: systemctl start runs Nginx now. systemctl enable makes it start automatically after a reboot. The script uses both.
+- Auto-assigned public IP: The public address is assigned at launch and can change if the instance is stopped and started. An Elastic IP keeps it fixed.
+
+Key Takeaway
+User data lets an EC2 instance configure itself on first boot, so the web server is ready as soon as the instance is running. Confirm the result by opening the public address in a browser.
