@@ -1,0 +1,26 @@
+Day 27 – Create a Public VPC with a Public Subnet and an EC2 Instance (AWS)
+
+Objective
+
+Create a public VPC named datacenter-pub-vpc with a subnet named datacenter-pub-subnet that auto-assigns public IPs. Launch a t2.micro EC2 instance named datacenter-pub-ec2 in that subnet, with SSH (port 22) open to the internet.
+
+Steps Performed
+Written from the AWS CLI script that was provided with the task. The command output was not provided, so the results of each step are not recorded here.
+1. Created the VPC datacenter-pub-vpc with CIDR 10.0.0.0/16.
+2. Created an internet gateway, datacenter-igw, and attached it to the VPC.
+3. Created the subnet datacenter-pub-subnet with CIDR 10.0.1.0/24 and enabled auto-assign public IP with modify-subnet-attribute --map-public-ip-on-launch.
+4. Found the VPC's main route table and added a route for 0.0.0.0/0 pointing to the internet gateway.
+5. Created the security group datacenter-pub-sg in the VPC and allowed TCP port 22 from 0.0.0.0/0.
+6. Looked up the latest Amazon Linux 2023 kernel-default AMI from the SSM Parameter Store and launched a t2.micro instance named datacenter-pub-ec2 in the public subnet with the security group.
+
+Troubleshooting
+- None recorded. The script was not checked against the console or command output.
+
+Important Concepts Learned
+- Public subnet: A subnet is public when its route table sends 0.0.0.0/0 to an internet gateway. Auto-assign public IP only gives instances an address; it does not make the subnet reachable without the route.
+- Internet gateway: Connects a VPC to the internet. It must be attached to the VPC before the route can use it.
+- Security group rule: Port 22 opened to 0.0.0.0/0 allows SSH from any address. This is acceptable for a lab, but in production you would limit the source to a known IP range.
+- SSM parameter for AMI: Retrieving the AMI ID from the Systems Manager Parameter Store keeps the script current with the latest Amazon Linux 2023 release.
+
+Key Takeaway
+A public subnet needs three things: a route to an internet gateway, auto-assigned public IPs, and a security group that allows the required port.

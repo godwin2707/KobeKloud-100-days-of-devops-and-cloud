@@ -1,0 +1,31 @@
+Day 27 – Revert the Latest Commit in the Games Repository (DevOps / Git)
+
+Objective
+
+On the Storage Server (ststor01) in Stratos DC, revert the latest commit in /usr/src/kodekloudrepos/games, using the commit message "revert games", and push the result to origin.
+
+Environment
+Server          Host      User     Role
+Storage Server  ststor01  natasha  Working copy of /opt/games.git at /usr/src/kodekloudrepos/games
+
+Steps Performed
+1. Connected from the jump host as thor to natasha@ststor01 and accepted the host key.
+2. Changed into the repository with cd /usr/src/kodekloudrepos/games. ls showed games.txt, and ls -la showed the .git directory owned by root.
+3. Checked the history with sudo git log --oneline. The output showed 07c34fe "add data.txt file" (HEAD, master, origin/master) above e51ed3e "initial commit".
+4. Ran git revert e51ed3e without sudo. Git refused with "detected dubious ownership in repository".
+5. Ran sudo git revert HEAD. Git created a new commit, 2b1e81b, titled Revert "add data.txt file".
+6. Changed the message of that commit with sudo git commit --amend -m "revert games". The commit became 1dd345b.
+7. Pushed to origin with sudo git push origin master. Git reported 07c34fe..1dd345b master -> master for /opt/games.git.
+
+Troubleshooting
+- Dubious ownership: Git blocked the non-sudo revert because the repository belongs to root. Running the command with sudo avoided the check. The alternative is adding the directory to safe.directory.
+- Revert vs reset: The task asked for a revert, so the earlier commit stayed in history and the undo was recorded as a new commit. Resetting would have rewritten history, which is not appropriate for a shared repository.
+
+Important Concepts Learned
+- git revert: Creates a new commit that undoes the changes of an earlier commit. The history stays intact, so the change can be audited.
+- git reset: Moves the branch pointer and can discard commits. It rewrites history, so it is unsafe on branches that others have pulled.
+- git commit --amend: Replaces the most recent commit. It changes the commit hash, so amend only commits that have not been pushed, or be ready to force-push.
+- safe.directory: Git's check against repositories owned by another user. Adding the path to safe.directory is the usual fix when a user needs to run Git on a root-owned repo without sudo.
+
+Key Takeaway
+Use git revert to undo a shared commit without rewriting history. Amend the commit message before pushing, and check the repository's ownership if Git refuses to run.
