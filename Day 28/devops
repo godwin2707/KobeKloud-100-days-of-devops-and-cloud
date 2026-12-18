@@ -1,0 +1,30 @@
+Day 28 – Cherry-pick a Commit from feature into master (DevOps / Git)
+
+Objective
+
+In the official repository at /usr/src/kodekloudrepos/official on the Storage Server (ststor01), copy only the commit titled "Update info.txt" from the feature branch onto master, then push master to origin. The feature branch is still in progress and must not be merged.
+
+Environment
+Server          Host      User     Role
+Storage Server  ststor01  natasha  Working copy of /opt/official.git at /usr/src/kodekloudrepos/official
+
+Steps Performed
+1. Connected from the jump host as thor to natasha@ststor01 and changed into /usr/src/kodekloudrepos/official.
+2. Ran git log. Git refused with "detected dubious ownership", so the log was viewed with sudo git log instead. It showed feature and master at different commits, with the commit "Update info.txt" (2b3d262) on feature.
+3. Ran sudo git branch, which listed feature and master.
+4. Switched to master with sudo git checkout master. Git reported "Switched to branch 'master'" and "Your branch is up to date with 'origin/master'".
+5. Applied the commit with sudo git cherry-pick 2b3d26286e4a8e285866a7cffaca1ac066eb1f6f. The new commit on master is f92aa41, "Update info.txt", with 1 file changed, 1 insertion(+), and 1 deletion(-).
+6. Checked the history with sudo git log. master now points to f92aa41, above origin/master (d580306), and the feature commits were not brought over.
+7. Pushed with sudo git push. Git reported d580306..f92aa41 master -> master for /opt/official.git.
+
+Troubleshooting
+- Dubious ownership: Git refused to run without sudo because the repository belongs to root. Running the commands with sudo avoided the check. The alternative is adding the path to safe.directory.
+
+Important Concepts Learned
+- git cherry-pick: Applies the changes from one specific commit onto the current branch and creates a new commit with a new hash. The original commit on feature is unchanged.
+- cherry-pick vs merge: A merge brings in the whole history of the other branch. A cherry-pick brings in only the chosen commit, which is useful when the rest of the branch is still in progress.
+- New hash after cherry-pick: The copied commit has the same message and changes but a different hash, because its parent is different. Git treats it as a separate commit.
+- Pushing master only: Pushing master sends the new commit to origin without touching the feature branch.
+
+Key Takeaway
+Use git cherry-pick to bring one finished commit onto a branch without merging unfinished work. Check the log after the cherry-pick to confirm only the intended commit was added, then push.
