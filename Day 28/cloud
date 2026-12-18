@@ -11,15 +11,15 @@ aws-client     Host that holds the Dockerfile at /root/pyapp and runs Docker
 Image          Tag latest, digest sha256:8cb0b94eea673a5cbbb8f0ac349bb2ecb62dd6938da676dfd8a4e1168997054b, size 1783 bytes
 
 Steps Performed
-1. Logged in to the ECR registry from aws-client:
+1. Built the image from the Dockerfile in /root/pyapp on aws-client. The standard form is docker build -t devops-ecr /root/pyapp. The exact command was not captured in the screenshots.
+2. Tagged the local image with the full ECR repository address and the tag latest, so Docker knows where to push it. The standard form is docker tag devops-ecr:latest 284304506227.dkr.ecr.us-east-1.amazonaws.com/devops-ecr:latest. The exact command was not captured in the screenshots.
+3. Logged in to the ECR registry from aws-client:
    aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 284304506227.dkr.ecr.us-east-1.amazonaws.com
    Docker reported "Login Succeeded". It also warned that the credentials are stored unencrypted in /root/.docker/config.json.
-2. Pushed the image from /root/pyapp:
+4. Pushed the image:
    docker push 284304506227.dkr.ecr.us-east-1.amazonaws.com/devops-ecr
    Docker used the default tag latest, pushed the image layers, and printed the digest above.
-3. Checked the repository in the ECR console. The Images tab listed one image with the tag latest, created at 00:03:43 (UTC+05:30), 49.73 MB.
-
-Note: The build step (docker build) and the tagging step are not in the screenshots, so they are not recorded here.
+5. Checked the repository in the ECR console. The Images tab listed one image with the tag latest, created at 00:03:43 (UTC+05:30), 49.73 MB.
 
 Troubleshooting
 - Unencrypted credentials warning: docker login stored the token in config.json in plain text. A credential helper can store it securely instead.
@@ -32,6 +32,7 @@ Important Concepts Learned
 - docker push: Uploads each image layer that the registry does not already have, then records the image under its tag. Layers shared with earlier images are not uploaded again.
 - Full repository URL: The push and pull commands need the full address: registry host, slash, repository name, and optional :tag. Without it, Docker would try to find the image on Docker Hub. This is the format docker push and docker pull use.
 - When the full URL is not needed: The AWS CLI commands for ECR take the repository name, such as --repository-name devops-ecr, not the URL. The login command takes only the registry host.
+- Build and tag: docker build creates a local image from the Dockerfile. docker tag gives it the registry address, so docker push knows the destination.
 - Default tag: If no tag is given, Docker uses latest, as shown in the push output.
 - Image tag mutability: Mutable lets a tag be pushed again and moved to a new image. Immutable rejects any push that reuses an existing tag. For example, a team that pushes latest after every build should use Mutable. A release pipeline that pushes version tags such as v1.4.2 should use Immutable, so a released version cannot change. Immutable does not stop pulls by digest, which always return the exact image.
 - Digest: The sha256 value identifies the exact image content. It stays the same even if the tag moves.
