@@ -21,6 +21,15 @@ Steps Performed
    Docker used the default tag latest, pushed the image layers, and printed the digest above.
 5. Checked the repository in the ECR console. The Images tab listed one image with the tag latest, created at 00:03:43 (UTC+05:30), 49.73 MB.
 
+Commands in Order
+Run these on aws-client, in this order:
+1. docker build -t devops-ecr /root/pyapp
+2. docker tag devops-ecr:latest 284304506227.dkr.ecr.us-east-1.amazonaws.com/devops-ecr:latest
+3. aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 284304506227.dkr.ecr.us-east-1.amazonaws.com
+4. docker push 284304506227.dkr.ecr.us-east-1.amazonaws.com/devops-ecr
+
+Note: Steps 1 and 2 are the standard forms and were not captured in the screenshots. Steps 3 and 4 match the screenshots.
+
 Troubleshooting
 - Unencrypted credentials warning: docker login stored the token in config.json in plain text. A credential helper can store it securely instead.
 
@@ -32,6 +41,7 @@ Important Concepts Learned
 - docker push: Uploads each image layer that the registry does not already have, then records the image under its tag. Layers shared with earlier images are not uploaded again.
 - Full repository URL: The push and pull commands need the full address: registry host, slash, repository name, and optional :tag. Without it, Docker would try to find the image on Docker Hub. This is the format docker push and docker pull use.
 - When the full URL is not needed: The AWS CLI commands for ECR take the repository name, such as --repository-name devops-ecr, not the URL. The login command takes only the registry host.
+- Meaning of latest in the tag command: docker tag takes source:tag and target:tag. The first devops-ecr:latest is the local image name. The second, ...amazonaws.com/devops-ecr:latest, is the name the image gets in ECR, with latest as the tag. The tag can be changed to another label such as v1.0, and omitting it makes Docker use latest.
 - Build and tag: docker build creates a local image from the Dockerfile. docker tag gives it the registry address, so docker push knows the destination.
 - Default tag: If no tag is given, Docker uses latest, as shown in the push output.
 - Image tag mutability: Mutable lets a tag be pushed again and moved to a new image. Immutable rejects any push that reuses an existing tag. For example, a team that pushes latest after every build should use Mutable. A release pipeline that pushes version tags such as v1.4.2 should use Immutable, so a released version cannot change. Immutable does not stop pulls by digest, which always return the exact image.
