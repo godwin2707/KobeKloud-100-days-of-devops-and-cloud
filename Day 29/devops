@@ -1,0 +1,37 @@
+Day 29 – Pull Request with a Reviewer and Merge into master (DevOps / Git)
+
+Objective
+
+In the story-blog repository on the Git server, open a pull request that merges the story/fox-and-grapes branch into master, assign Tom as the reviewer, and merge the pull request with a merge commit.
+
+Environment
+Item          Details
+Repository    sarah/story-blog (1 branch and 5 commits before this task)
+Source        story/fox-and-grapes, one commit e2577c06c8 "Added fox-and-grapes story"
+Target        master (parent commit c58c4e8efb)
+Reviewer      tom
+
+Steps Performed
+1. Opened the New Pull Request page for sarah/story-blog. Set the target to sarah:master and the source to sarah:story/fox-and-grapes.
+2. Entered the title "Added fox-and-grapes story".
+3. Assigned tom as the reviewer in the Reviewers panel. No labels, milestone, project, or assignee were set.
+4. Created the pull request. It was numbered #1, and it showed that max wanted to merge 1 commit from story/fox-and-grapes into master. The activity log recorded that max requested review from tom.
+5. Checked the Files Changed tab. One file, fox-and-grapes.txt, was added with 21 additions and 0 deletions.
+6. Checked the merge status. The page showed "This pull request can be merged automatically", so there were no conflicts with master.
+7. Chose Create merge commit. The merge commit message was "Merge pull request 'Added fox-and-grapes story' (#1) from story/fox-and-grapes into master". The body contained a Reviewed-on link to pull request #1. The Delete Branch option was left unchecked, so story/fox-and-grapes was kept.
+8. Confirmed that the Pull Requests counter on the repository showed 1 and that the file appeared in the repository.
+
+Troubleshooting
+- None recorded.
+
+Important Concepts Learned
+- Pull request: A request to merge one branch into another, with a place for review, comments, and checks before the change reaches the target branch.
+- Reviewer: A person asked to review the change. Assigning a reviewer sends the request to them and records it in the activity log.
+- Automatic merge check: Git confirms whether the branch can merge without conflicts. A pull request that cannot merge automatically needs the conflicts resolved first.
+- Merge commit: Creates a new commit on master that joins the two histories, so the branch's commits and their order remain visible.
+- WIP prefix: Starting the title with "WIP:" marks the pull request as work in progress and blocks accidental merging.
+- Reviewed-on link: The merge commit records where the review took place, so the history links back to the discussion.
+- Delete branch option: Removes the source branch after merging. Keeping it is useful when the branch may still be needed.
+
+Key Takeaway
+Open a pull request so that the change is reviewed before it reaches master. Check that it merges automatically, then create a merge commit that records the pull request in the history.
