@@ -1,0 +1,32 @@
+Day 30 – Reset the media Repository and Force-Push master (DevOps / Git)
+
+Objective
+
+In the media repository at /usr/src/kodekloudrepos/media on the Storage Server (ststor01), reset master to the commit "add data.txt file" (91e096f) and push that state to origin with a forced update. The task text was not provided, so the reason for the reset is not recorded here.
+
+Environment
+Server          Host      User     Role
+Storage Server  ststor01  natasha  Working copy of /opt/media.git at /usr/src/kodekloudrepos/media
+
+Steps Performed
+1. Changed into /usr/src/kodekloudrepos/media and ran git log. Git refused with "detected dubious ownership", so the history was read with sudo git log.
+2. Viewed the history. master and origin/master were at 65ae048 "Test Commit10". Below it were Test Commit9 through Test Commit1, then "add data.txt file" (91e096f) and "initial commit" (5cf0d2b). The repository had 12 commits in total.
+3. Checked the branch with sudo git branch, which showed only master.
+4. Reviewed the graph with sudo git log --graph and the full list with sudo git log --all. No other branches were shown.
+5. Reset the local branch to 91e096f with sudo git reset --hard 91e096f. Git reported "HEAD is now at 91e096f add data.txt file". The earlier reset to 65ae048 did not change the result.
+6. Checked the remote with sudo git remote -v, which showed origin pointing to /opt/media.git for fetch and push.
+7. Pushed the reset branch with sudo git push --force origin master. Git reported 65ae048...91e096f master -> master (forced update) for /opt/media.git.
+8. Checked the history again with sudo git log. master and origin/master now point to 91e096f, and the ten Test Commit entries are gone from the branch.
+
+Troubleshooting
+- Dubious ownership: Git refused to run without sudo because the repository belongs to root. The commands were run with sudo instead. The alternative is adding the directory to safe.directory.
+- Force push: git push --force overwrote origin's master, so Test Commit1 through Test Commit10 are no longer on the branch. Anyone who cloned the repository before this push still has the old commits and will need to reset their copy.
+
+Important Concepts Learned
+- git reset --hard: Moves the branch pointer to the chosen commit and discards working-tree changes. It does not touch the remote until a push is made.
+- git push --force: Replaces the remote branch with the local one, even when the histories differ. Git reports the change as a forced update, shown here as 65ae048...91e096f.
+- Shared history: Rewriting a branch that other people have pulled from causes their copies to diverge. A revert commit keeps history intact, so it is usually the safer choice on a shared branch.
+- Recovering commits: The old commits remain in the repository's object store until garbage collection, and the hash 65ae048 can be used to reset back to them while that holds.
+
+Key Takeaway
+A force push rewrites the remote branch, so it should only be used when the task calls for it or the team has agreed to it. Check the history on origin before and after the push, and tell anyone who has the branch that it has changed.
