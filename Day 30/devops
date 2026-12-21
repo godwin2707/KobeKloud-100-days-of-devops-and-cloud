@@ -2,7 +2,7 @@ Day 30 – Reset the media Repository and Force-Push master (DevOps / Git)
 
 Objective
 
-In the media repository at /usr/src/kodekloudrepos/media on the Storage Server (ststor01), reset master to the commit "add data.txt file" (91e096f) and push that state to origin with a forced update. The task text was not provided, so the reason for the reset is not recorded here.
+In the media repository at /usr/src/kodekloudrepos/media on the Storage Server (ststor01), remove the test commits Test Commit1 through Test Commit10. Reset master to the commit "add data.txt file" (91e096f) and push that state to origin with a forced update.
 
 Environment
 Server          Host      User     Role
@@ -20,7 +20,7 @@ Steps Performed
 
 Troubleshooting
 - Dubious ownership: Git refused to run without sudo because the repository belongs to root. The commands were run with sudo instead. The alternative is adding the directory to safe.directory.
-- Force push: git push --force overwrote origin's master, so Test Commit1 through Test Commit10 are no longer on the branch. Anyone who cloned the repository before this push still has the old commits and will need to reset their copy.
+- Force push: git push --force overwrote origin's master, which removed the test commits from the branch as the task required. Anyone who cloned the repository before this push still has the old commits and will need to reset their copy.
 
 Important Concepts Learned
 - git reset --hard: Moves the branch pointer to the chosen commit and discards working-tree changes. It does not touch the remote until a push is made.
@@ -29,4 +29,4 @@ Important Concepts Learned
 - Recovering commits: The old commits remain in the repository's object store until garbage collection, and the hash 65ae048 can be used to reset back to them while that holds.
 
 Key Takeaway
-A force push rewrites the remote branch, so it should only be used when the task calls for it or the team has agreed to it. Check the history on origin before and after the push, and tell anyone who has the branch that it has changed.
+The test commits were added only for testing, so removing them was the task itself. A force push rewrites the remote branch, so check the history on origin before and after the push, and tell anyone who has the branch that it has changed.
