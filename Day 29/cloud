@@ -1,0 +1,39 @@
+Day 29 – VPC Peering Between the Default VPC and nautilus-private-vpc (AWS)
+
+Objective
+
+Let nautilus-public-ec2 in the default VPC (172.31.0.0/16) reach nautilus-private-ec2 in nautilus-private-vpc (10.1.0.0/16) over private IP addresses. The two VPCs are isolated by default, and their CIDR ranges do not overlap, so they can be peered.
+
+Environment
+Resource               Details
+Default VPC            172.31.0.0/16, hosts nautilus-public-ec2
+nautilus-private-vpc   10.1.0.0/16, hosts nautilus-private-ec2
+Peering connection     nautilus-vpc-peering, requester: default VPC, accepter: nautilus-private-vpc
+
+Steps Performed
+Written from the task guide. The command output and console results were not provided, so the results of each step are not recorded here.
+1. In VPC, Peering connections, created nautilus-vpc-peering with the default VPC as the requester and nautilus-private-vpc as the accepter.
+2. Accepted the request with Actions, Accept request. The connection must show Active before traffic can use it.
+3. Added routes on both sides:
+   - Public subnet's route table (default VPC): destination 10.1.0.0/16, target the pcx-... peering connection. This carries the request.
+   - Private subnet's route table: destination 172.31.0.0/16, target the pcx-... peering connection. This carries the reply.
+4. Configured security groups:
+   - Private instance: allow All ICMP - IPv4 for ping, and SSH from 172.31.0.0/16 if needed.
+   - Public instance: allow SSH so it can be reached. The range 18.206.107.24/29 covers EC2 Instance Connect in us-east-1.
+5. Verified from the public instance with ping -c 4 <private-ec2-private-ip>. Replies confirm that the peering, both routes, and the security rules work.
+
+Troubleshooting
+- Route shows Blackhole: The peering connection is not active, or it was deleted.
+- Cannot connect to the public instance: Check the SSH rule, the public IP, and the internet gateway route.
+- Ping times out: Check the ICMP rule, both routes, and the network ACLs.
+
+Important Concepts Learned
+- VPC peering: A private network connection between two VPCs that lets them route traffic to each other using private IPs. Peering does not work transitively, so a third VPC cannot reach through one peered VPC to another.
+- Non-overlapping CIDR blocks: Peering needs the two address ranges to be different. Overlapping ranges would make routing ambiguous.
+- Requester and accepter: The requester creates the connection. The accepter must approve it before it becomes Active.
+- Routes on both sides: Each VPC needs a route to the other's CIDR that points to the peering connection. Traffic and replies use different routes.
+- Blackhole route: A route whose target is no longer valid, such as a deleted peering connection. Traffic sent to it is dropped.
+- Security groups are stateful: An allowed inbound request also allows its reply, but the private side must still allow the traffic in its security group.
+
+Key Takeaway
+Peering only moves traffic when all three parts are in place: an active connection, a route on each side that points to it, and security rules that allow the traffic. Check each one in that order when a ping fails.
