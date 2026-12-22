@@ -1,0 +1,32 @@
+Day 31 – Restore a Stash in the games Repository and Push (DevOps / Git)
+
+Objective
+
+In the games repository at /usr/src/kodekloudrepos/games on the Storage Server (ststor01), restore the stashed changes identified as stash@{1}, then commit the restored changes and push them to origin.
+
+Environment
+Server          Host      User     Role
+Storage Server  ststor01  natasha  Working copy of /opt/games.git at /usr/src/kodekloudrepos/games
+
+Steps Performed
+1. Connected from the jump host as thor to natasha@ststor01.
+2. Ran git status in the home directory. Git reported that it was not a git repository, so the command was run from the games directory instead.
+3. Changed into /usr/src/kodekloudrepos/games and listed the files with ls -la. The .git directory and info.txt are owned by root.
+4. Ran git stash apply stash@{1}. Git refused with "detected dubious ownership", so the command was repeated with sudo.
+5. The stash applied. Git reported that the branch was master, up to date with origin/master, and that welcome.txt was a new file staged for commit.
+6. Checked the restored file with cat welcome.txt. It contained "These were the initial changes!".
+7. Committed the restored changes with sudo git commit. Git created the commit c06af2b with one file changed and welcome.txt created.
+8. Pushed with sudo git push. Git reported 34ecb61..c06af2b master -> master for /opt/games.git.
+
+Troubleshooting
+- Dubious ownership: Git blocked the stash and commit commands run without sudo, because the repository belongs to root. Running them with sudo avoided the check. The alternative is adding the directory to safe.directory.
+- git status outside a repository: Running git status in the home directory produced "not a git repository". Git commands must be run from inside the repository directory.
+
+Important Concepts Learned
+- git stash: Saves uncommitted changes to a stack so the working directory can be cleaned. Each entry gets a reference such as stash@{0} (newest) or stash@{1} (older).
+- git stash apply vs pop: apply restores the changes and keeps the entry in the stash list. pop restores the changes and removes the entry. Apply is safer when the stash might be needed again.
+- Selecting a stash entry: Apply and pop accept a stash reference, so an older stash can be restored without touching the newest one.
+- Staged changes: After applying a stash, the restored files may be staged. A commit then records the staged files.
+
+Key Takeaway
+Use git stash apply with the exact stash reference to restore older work without removing it from the stash list. Check the restored files, commit them, and push to origin.
