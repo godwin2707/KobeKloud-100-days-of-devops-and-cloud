@@ -1,0 +1,32 @@
+Day 32 – Rebase the feature Branch onto master and Force-Push (DevOps / Git)
+
+Objective
+
+In the official repository at /usr/src/kodekloudrepos/official on the Storage Server (ststor01), rebase the feature branch onto master so that feature includes the changes already pushed to master. Keep all feature commits and avoid a merge commit, then push feature to origin.
+
+Environment
+Server          Host      User     Role
+Storage Server  ststor01  natasha  Working copy of /opt/official.git at /usr/src/kodekloudrepos/official
+
+Steps Performed
+1. Changed into /usr/src/kodekloudrepos/official and listed the branches. Git refused without sudo because of dubious ownership, so sudo git branch was used. It showed feature and master.
+2. Switched to master with sudo git checkout master. Git reported that master was up to date with origin/master.
+3. Switched to feature with sudo git checkout feature.
+4. Ran sudo git rebase master. Git reported "Successfully rebased and updated refs/heads/feature". The feature commits were replayed on top of master, and no merge commit was created.
+5. Ran sudo git push origin feature. Git rejected it as non-fast-forward, because the remote feature branch had commits that the rebased branch does not contain.
+6. Ran sudo git push -f origin feature. Git reported 612540b...f119d6a feature -> feature (forced update) for /opt/official.git.
+
+Troubleshooting
+- Typos in commands: git chekout and git reabse were not valid commands. The correct commands are git checkout and git rebase.
+- No tracking information: Running git rebase with no argument failed because feature had no upstream branch. Passing master as the argument fixed it.
+- Non-fast-forward rejection: Rebasing rewrites commit hashes, so the rebased branch is not a descendant of the remote feature tip. Git refuses a normal push in this case, and a forced push is needed to replace the remote branch.
+
+Important Concepts Learned
+- git rebase: Replays the commits of the current branch on top of another branch. The result is a linear history with no merge commit.
+- Rebase vs merge: A merge keeps both histories and adds a merge commit. A rebase rewrites the branch's commits so they start from the tip of master.
+- Commit hashes change on rebase: Each replayed commit gets a new hash, so the branch can no longer be pushed as a fast-forward of its old remote version.
+- Force push after rebase: git push --force replaces the remote branch with the rebased one. Other people who have the old branch must reset to the new one.
+- Overwritten remote tip: The forced update replaced the old remote tip 612540b. Its commits are no longer on the branch, but the hash can still be used to recover them while the server keeps the objects.
+
+Key Takeaway
+Rebase a feature branch onto master when you want a linear history without a merge commit. Because rebasing changes commit hashes, the push must be forced. Check that the remote branch has no commits that were not included in the rebase before forcing.
